@@ -9,3 +9,5 @@ export function createPageUrl(pageName, params = {}) {
   
   return `/${cleanPageName}${queryString}`;
 }
+
+export default { createPageUrl };
