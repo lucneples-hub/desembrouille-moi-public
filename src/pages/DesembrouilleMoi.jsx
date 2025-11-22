@@ -1,0 +1,1028 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle }
+  from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Play, RotateCcw, Trophy, Clock, Target, Users, Eye, User } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from './utils';
+
+import GameCanvas from '../components/game/GameCanvas';
+import GameTimer from '../components/game/GameTimer';
+import VictoryBanner from '../components/game/VictoryBanner';
+import ShapeCreator from '../components/game/ShapeCreator';
+import CommunityShapes from '../components/game/CommunityShapes';
+import MobileOptimizations from '../components/game/MobileOptimizations';
+import { areShapesIsomorphic, calculateShapeSimilarity } from '../components/game/shapeUtils';
+
+// --- MODE DE SECOURS ---
+// Dessins par défaut intégrés au code si la base de données est inaccessible
+const FALLBACK_SHAPES = [
+  // === FACILES (5) ===
+  {
+    id: 'fallback-fusee',
+    name: 'Fusée',
+    points: [
+      { x: 195, y: 27, connections: [2, 1] },
+      { x: 157, y: 79, connections: [0, 3] },
+      { x: 236, y: 82, connections: [0, 4] },
+      { x: 161, y: 272, connections: [1, 6] },
+      { x: 242, y: 274, connections: [2, 5] },
+      { x: 316, y: 350, connections: [4, 7] },
+      { x: 115, y: 354, connections: [3, 7] },
+      { x: 203, y: 315, connections: [6, 5] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'facile'
+  },
+  {
+    id: 'fallback-papillon',
+    name: 'Papillon',
+    points: [
+      { x: 199, y: 208, connections: [1, 2, 3, 4, 7, 8, 9] },
+      { x: 51, y: 45, connections: [5, 0] },
+      { x: 354, y: 37, connections: [0, 6] },
+      { x: 358, y: 354, connections: [0, 6] },
+      { x: 50, y: 355, connections: [5, 0] },
+      { x: 91, y: 203, connections: [4, 1] },
+      { x: 311, y: 207, connections: [3, 2] },
+      { x: 184, y: 117, connections: [0, 8] },
+      { x: 217, y: 115, connections: [7, 0] },
+      { x: 204, y: 319, connections: [0] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'facile'
+  },
+  {
+    id: 'fallback-1carre4triangles',
+    name: '1 carré 4 triangles',
+    points: [
+      { x: 75, y: 121, connections: [1, 5, 2] },
+      { x: 198, y: 124, connections: [0, 4, 2, 3] },
+      { x: 138, y: 27, connections: [1, 3, 0] },
+      { x: 277, y: 22, connections: [2, 1] },
+      { x: 204, y: 238, connections: [5, 1, 6, 7] },
+      { x: 79, y: 241, connections: [4, 0, 6] },
+      { x: 142, y: 348, connections: [4, 7, 5] },
+      { x: 291, y: 351, connections: [4, 6] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'facile'
+  },
+  {
+    id: 'fallback-3triangles1exagone',
+    name: '3 Triangles 1 exagone',
+    points: [
+      { x: 367, y: 30, connections: [1, 2] },
+      { x: 152, y: 28, connections: [0, 3, 4] },
+      { x: 261, y: 205, connections: [0, 3, 8] },
+      { x: 216, y: 142, connections: [2, 1, 5] },
+      { x: 84, y: 140, connections: [5, 1, 6] },
+      { x: 174, y: 141, connections: [3, 4, 6] },
+      { x: 131, y: 205, connections: [5, 4, 7] },
+      { x: 177, y: 251, connections: [8, 6] },
+      { x: 223, y: 252, connections: [2, 7] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'facile'
+  },
+  {
+    id: 'fallback-2fleches',
+    name: '2 flèches',
+    points: [
+      { x: 354.5, y: 27, connections: [1, 2] },
+      { x: 172.5, y: 179, connections: [3, 0] },
+      { x: 266.5, y: 182, connections: [0, 3] },
+      { x: 347.5, y: 351, connections: [1, 2] },
+      { x: 15, y: 198, connections: [7, 5] },
+      { x: 176.5, y: 24, connections: [4, 6] },
+      { x: 125.5, y: 198, connections: [5, 7] },
+      { x: 198.5, y: 384, connections: [4, 6] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'facile'
+  },
+  
+  // === MOYENS (5) ===
+  {
+    id: 'fallback-maison',
+    name: 'Maison',
+    points: [
+      { x: 352, y: 367, connections: [5, 3] },
+      { x: 37, y: 365, connections: [4, 2] },
+      { x: 161, y: 369, connections: [1, 7] },
+      { x: 250, y: 368, connections: [0, 8] },
+      { x: 44, y: 110, connections: [6, 5, 1] },
+      { x: 355, y: 111, connections: [6, 4, 0] },
+      { x: 201, y: 17, connections: [5, 4] },
+      { x: 165, y: 241, connections: [8, 2] },
+      { x: 252, y: 241, connections: [3, 7] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'moyen'
+  },
+  {
+    id: 'fallback-voilier',
+    name: 'Voilier',
+    points: [
+      { x: 21, y: 298, connections: [1, 3] },
+      { x: 120, y: 375, connections: [2, 0] },
+      { x: 312, y: 376, connections: [1, 3] },
+      { x: 377, y: 293, connections: [2, 0] },
+      { x: 203, y: 293, connections: [5, 7] },
+      { x: 196, y: 17, connections: [4, 7, 6] },
+      { x: 54, y: 267, connections: [5, 8] },
+      { x: 353, y: 209, connections: [4, 5] },
+      { x: 205, y: 263, connections: [6] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'moyen'
+  },
+  {
+    id: 'fallback-fusee2',
+    name: 'Fusée 2',
+    points: [
+      { x: 196, y: 23, connections: [2, 1] },
+      { x: 150, y: 86, connections: [0, 8, 4, 2] },
+      { x: 247, y: 91, connections: [0, 9, 3, 1] },
+      { x: 257, y: 283, connections: [6, 9, 2, 4] },
+      { x: 151, y: 286, connections: [5, 8, 1, 3] },
+      { x: 97, y: 368, connections: [7, 4] },
+      { x: 332, y: 372, connections: [7, 3] },
+      { x: 212, y: 330, connections: [6, 5] },
+      { x: 252, y: 186, connections: [4, 1] },
+      { x: 147, y: 186, connections: [3, 2] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'moyen'
+  },
+  {
+    id: 'fallback-ferme',
+    name: 'Ferme',
+    points: [
+      { x: 381, y: 289, connections: [2, 5] },
+      { x: 22, y: 285, connections: [2, 4] },
+      { x: 201, y: 286, connections: [1, 0, 5, 4] },
+      { x: 205, y: 123, connections: [4, 5] },
+      { x: 127, y: 195, connections: [1, 3, 2] },
+      { x: 287, y: 198, connections: [3, 0, 2] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'moyen'
+  },
+  {
+    id: 'fallback-flocon',
+    name: 'Flocon',
+    points: [
+      { x: 202, y: 201, connections: [10, 9, 2, 1, 8, 7, 19, 20] },
+      { x: 200, y: 29, connections: [0] },
+      { x: 204, y: 369, connections: [0] },
+      { x: 347, y: 48, connections: [8] },
+      { x: 48, y: 359, connections: [10] },
+      { x: 353, y: 364, connections: [9] },
+      { x: 40, y: 35, connections: [7] },
+      { x: 119, y: 115, connections: [0, 6, 14, 13] },
+      { x: 280, y: 127, connections: [0, 3, 12, 11] },
+      { x: 280, y: 286, connections: [0, 5, 15, 16] },
+      { x: 118, y: 282, connections: [0, 4, 17, 18] },
+      { x: 354, y: 129, connections: [8] },
+      { x: 277, y: 38, connections: [8] },
+      { x: 123, y: 34, connections: [7] },
+      { x: 40, y: 126, connections: [7] },
+      { x: 281, y: 373, connections: [9] },
+      { x: 358, y: 280, connections: [9] },
+      { x: 125, y: 363, connections: [10] },
+      { x: 44, y: 273, connections: [10] },
+      { x: 95, y: 198, connections: [0] },
+      { x: 312, y: 200, connections: [0] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'moyen'
+  },
+  
+  // === DIFFICILES (5) ===
+  {
+    id: 'fallback-chateau',
+    name: 'Chateau',
+    points: [
+      { x: 42, y: 353, connections: [8, 3] },
+      { x: 348, y: 356, connections: [9, 2] },
+      { x: 352, y: 125, connections: [1, 6, 5] },
+      { x: 39, y: 121, connections: [0, 4, 7] },
+      { x: 135, y: 123, connections: [3, 7, 13] },
+      { x: 264, y: 126, connections: [6, 2, 14] },
+      { x: 314, y: 64, connections: [5, 2] },
+      { x: 92, y: 62, connections: [3, 4] },
+      { x: 138, y: 355, connections: [0, 11] },
+      { x: 269, y: 358, connections: [10, 1] },
+      { x: 272, y: 304, connections: [12, 9] },
+      { x: 141, y: 302, connections: [8, 12] },
+      { x: 209, y: 265, connections: [11, 10] },
+      { x: 186, y: 125, connections: [16, 4, 14] },
+      { x: 229, y: 125, connections: [15, 5, 13] },
+      { x: 235, y: 213, connections: [16, 14] },
+      { x: 189, y: 214, connections: [15, 13] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'difficile'
+  },
+  {
+    id: 'fallback-porte2tours',
+    name: 'Porte entre 2 Tours',
+    points: [
+      { x: 369, y: 356, connections: [5, 10] },
+      { x: 40, y: 355, connections: [9, 4] },
+      { x: 160, y: 356, connections: [4, 7, 3] },
+      { x: 254, y: 357, connections: [5, 6, 2] },
+      { x: 99, y: 385, connections: [1, 2] },
+      { x: 311, y: 385, connections: [3, 0] },
+      { x: 258, y: 291, connections: [3, 8, 12] },
+      { x: 163, y: 291, connections: [8, 2, 11] },
+      { x: 212, y: 251, connections: [6, 7] },
+      { x: 40, y: 137, connections: [1, 13, 11] },
+      { x: 371, y: 137, connections: [0, 14, 12] },
+      { x: 159, y: 137, connections: [13, 12, 9, 7] },
+      { x: 264, y: 140, connections: [11, 14, 10, 6] },
+      { x: 100, y: 16, connections: [9, 11] },
+      { x: 320, y: 18, connections: [12, 10] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'difficile'
+  },
+  {
+    id: 'fallback-mailles',
+    name: 'Mailles',
+    points: [
+      { x: 36, y: 358, connections: [1, 8] },
+      { x: 93, y: 235, connections: [0, 2, 7, 8] },
+      { x: 173, y: 160, connections: [1, 3, 6, 7] },
+      { x: 264, y: 108, connections: [2, 4, 5, 6] },
+      { x: 377, y: 67, connections: [3, 5] },
+      { x: 363, y: 162, connections: [4, 3, 11] },
+      { x: 270, y: 208, connections: [3, 2, 10, 11] },
+      { x: 189, y: 259, connections: [2, 1, 9, 10] },
+      { x: 123, y: 323, connections: [1, 0, 9] },
+      { x: 223, y: 337, connections: [8, 7, 13] },
+      { x: 283, y: 290, connections: [7, 6, 12, 13] },
+      { x: 343, y: 237, connections: [6, 5, 12] },
+      { x: 365, y: 315, connections: [11, 10, 14] },
+      { x: 312, y: 370, connections: [10, 9, 14] },
+      { x: 385, y: 384, connections: [12, 13] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'difficile'
+  },
+  {
+    id: 'fallback-pyramide',
+    name: 'Pyramide',
+    points: [
+      { x: 372, y: 367, connections: [1, 6] },
+      { x: 271, y: 367, connections: [2, 0, 6, 5] },
+      { x: 180, y: 367, connections: [3, 1, 5, 4] },
+      { x: 87, y: 367, connections: [4, 2] },
+      { x: 139, y: 304, connections: [3, 2, 8] },
+      { x: 230, y: 304, connections: [1, 2, 8, 7] },
+      { x: 324, y: 304, connections: [0, 1, 7] },
+      { x: 278, y: 241, connections: [5, 6, 9] },
+      { x: 187, y: 237, connections: [4, 5, 9] },
+      { x: 239, y: 177, connections: [7, 8] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'difficile'
+  },
+  {
+    id: 'fallback-maisontordue',
+    name: 'Maison tordue',
+    points: [
+      { x: 313.5, y: 380, connections: [3, 7] },
+      { x: 65.5, y: 379, connections: [2, 8] },
+      { x: 15.5, y: 208, connections: [1, 5] },
+      { x: 381.5, y: 208, connections: [4, 0] },
+      { x: 338.5, y: 99, connections: [5, 6, 3] },
+      { x: 63.5, y: 101, connections: [2, 4, 6] },
+      { x: 282.5, y: 21, connections: [4, 5] },
+      { x: 247.5, y: 380, connections: [10, 0] },
+      { x: 129.5, y: 379, connections: [1, 9] },
+      { x: 107.5, y: 298, connections: [8, 11] },
+      { x: 271.5, y: 300, connections: [11, 7] },
+      { x: 188.5, y: 233, connections: [9, 10] },
+      { x: 143.5, y: 127, connections: [13, 15] },
+      { x: 248.5, y: 127, connections: [14, 12] },
+      { x: 248.5, y: 205, connections: [15, 13] },
+      { x: 142.5, y: 201, connections: [14, 12] }
+    ],
+    creator_name: 'Luc Neples',
+    is_approved: true,
+    plays_count: 0,
+    suggested_difficulty: 'difficile'
+  },
+];
+
+// Define a constant for the canvas size to ensure it's square for both game and creation
+const CANVAS_SIZE = 400;
+
+// Default tolerance values for each difficulty level
+const DEFAULT_TOLERANCES = {
+  facile: 0.15,
+  moyen: 0.10,
+  difficile: 0.07,
+};
+
+export default function DesembrouilleMoi() {
+  const [gameState, setGameState] = useState('menu'); // menu, preview, playing
+  const [currentShape, setCurrentShape] = useState(null);
+  const [currentShapeName, setCurrentShapeName] = useState('');
+  const [originalPoints, setOriginalPoints] = useState([]);
+  const [scrambledPoints, setScrambledPoints] = useState([]);
+  const [playerPoints, setPlayerPoints] = useState([]);
+  const [moves, setMoves] = useState(0);
+  const [startTime, setStartTime] = useState(null);
+  const [previewTimer, setPreviewTimer] = useState(0);
+  const [bestScores, setBestScores] = useState([]);
+  const [finalTime, setFinalTime] = useState(0);
+  const [bestTimeForShape, setBestTimeForShape] = useState(null);
+  const [viewMode, setViewMode] = useState('community'); // Set 'community' as default view
+  const [isGameWon, setIsGameWon] = useState(false);
+  const [isReviewing, setIsReviewing] = useState(false);
+  const [playerDifficulty, setPlayerDifficulty] = useState('facile');
+  const [gameTolerance, setGameTolerance] = useState(DEFAULT_TOLERANCES.facile); // Start with 'facile' tolerance
+  const [tolerances, setTolerances] = useState(DEFAULT_TOLERANCES); // State to hold current tolerance settings
+  const [configId, setConfigId] = useState(null); // Pour stocker l'ID de la configuration
+  const [isOfflineMode, setIsOfflineMode] = useState(false); // État pour le mode de secours
+  const [currentPrecision, setCurrentPrecision] = useState(0);
+  const [targetPrecision, setTargetPrecision] = useState(90); // Kept for potential display, but not for victory logic
+  const [frozenPoints, setFrozenPoints] = useState([]); // Points figés au moment de la victoire
+  const [frozenPrecision, setFrozenPrecision] = useState(0); // Précision figée au moment de la victoire
+  const [showSignaturePrompt, setShowSignaturePrompt] = useState(false);
+  const [playerNameInput, setPlayerNameInput] = useState('');
+  const [pendingScoreData, setPendingScoreData] = useState(null);
+
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    // On ne charge les scores que si on n'est pas en mode hors-ligne
+    if (!isOfflineMode) {
+      loadBestScores();
+    }
+    loadTolerances();
+  }, [isOfflineMode]);
+
+  const loadTolerances = async () => {
+    try {
+      const config = await base44.entities.GameConfig.filter({ key: 'tolerances' });
+      if (config.length > 0) {
+        setTolerances(config[0].value);
+        setConfigId(config[0].id);
+      } else {
+        // Si aucune config n'existe, on la crée avec les valeurs par défaut
+        const newConfig = await base44.entities.GameConfig.create({
+          key: 'tolerances',
+          value: DEFAULT_TOLERANCES,
+        });
+        setTolerances(DEFAULT_TOLERANCES);
+        setConfigId(newConfig.id);
+      }
+    } catch (error) {
+      // Passage en mode dégradé sans message d'erreur visible
+      setIsOfflineMode(true);
+      setTolerances(DEFAULT_TOLERANCES);
+    }
+  };
+
+  // Cette fonction sera passée à CommunityShapes pour sauvegarder les modifications
+  const handleTolerancesChange = async (newTolerances) => {
+    if (isOfflineMode) {
+      return;
+    }
+    setTolerances(newTolerances); // Met à jour l'UI immédiatement
+    if (configId) {
+      try {
+        await base44.entities.GameConfig.update(configId, { value: newTolerances });
+      } catch (error) {
+        // Gestion silencieuse - la mise à jour a échoué
+      }
+    }
+  };
+
+
+  const loadBestScores = async () => {
+    try {
+      const scores = await base44.entities.GameScore.list('-created_date', 50); // Fetch more scores to filter from
+      const filteredScores = scores.filter(score => score.time <= 60); // Filter for scores under 60 seconds
+      setBestScores(filteredScores);
+    } catch (error) {
+      // Gestion silencieuse - pas de scores disponibles
+      setBestScores([]);
+    }
+  };
+
+  const loadBestTimeForShapeAndDifficulty = async (shapeName, difficulty) => {
+    if (isOfflineMode) {
+      setBestTimeForShape(null);
+      return;
+    }
+    try {
+      const existingScores = await base44.entities.GameScore.filter({ 
+        shape_type: shapeName,
+        difficulty: difficulty 
+      });
+      const validScores = existingScores.filter(score => score.time <= 60);
+      const bestScore = validScores.sort((a, b) => a.time - b.time)[0];
+      setBestTimeForShape(bestScore ? bestScore.time : null);
+    } catch (error) {
+      // Gestion silencieuse de l'erreur - pas de meilleur temps disponible
+      setBestTimeForShape(null);
+    }
+  };
+
+  const startNewGame = (shape, difficulty) => {
+    const gameDifficulty = difficulty || 'facile'; // Assign default value if difficulty is undefined
+
+    if (!shape || !shape.points) {
+      console.error("Attempted to start a game without a valid shape.");
+      return;
+    }
+
+    setPlayerDifficulty(gameDifficulty);
+    setBestTimeForShape(null);
+
+    // Set tolerance based on current difficulty and custom values from the tolerances state
+    const toleranceValue = tolerances[gameDifficulty];
+    setGameTolerance(toleranceValue);
+    setTargetPrecision(Math.round((1 - toleranceValue) * 100)); // Gardé pour l'affichage si besoin, mais la logique change
+
+    const original = shape.points;
+    const shapeNameForScore = shape.name || 'custom';
+
+    setCurrentShape(shape);
+    setCurrentShapeName(shapeNameForScore);
+    setOriginalPoints(original);
+
+    // La logique des numéros visibles est supprimée (was 'visibleNumbers')
+
+    const scrambled = scramblePoints(original);
+    setScrambledPoints(scrambled);
+    setPlayerPoints([...scrambled]);
+    setCurrentPrecision(Math.round(calculateShapeSimilarity(original, scrambled) * 100));
+    setFrozenPoints([]); // Reset frozen points
+    setFrozenPrecision(0); // Reset frozen precision
+
+    setMoves(0);
+    setGameState('preview');
+    setPreviewTimer(4);
+    setIsGameWon(false);
+    setShowSignaturePrompt(false); // Make sure this is false when starting a new game
+    setPendingScoreData(null); // Clear any pending score data
+
+    // Charger le meilleur temps pour ce dessin ET cette difficulté spécifiquement
+    loadBestTimeForShapeAndDifficulty(shapeNameForScore, gameDifficulty);
+
+    const countdown = setInterval(() => {
+      setPreviewTimer(prev => {
+        if (prev <= 1) {
+          clearInterval(countdown);
+          setGameState('playing');
+          setStartTime(Date.now());
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  const scramblePoints = (points) => {
+    return points.map(point => {
+      const newX = point.x + (Math.random() - 0.5) * 250;
+      const newY = point.y + (Math.random() - 0.5) * 250;
+      return {
+        ...point,
+        x: Math.max(15, Math.min(385, newX)),
+        y: Math.max(15, Math.min(385, newY)),
+      };
+    });
+  };
+
+  const checkVictory = useCallback((currentPoints) => {
+    // Cette fonction n'est plus utilisée directement, la logique est dans handlePointMove
+    const precision = calculateShapeSimilarity(originalPoints, currentPoints);
+    const precisionPercent = precision * 100;
+    
+    // Seuils de victoire par difficulté
+    const thresholds = {
+      facile: 96,
+      moyen: 97,
+      difficile: 98
+    };
+    
+    const requiredPrecision = thresholds[playerDifficulty] || 96;
+    
+    // IMPORTANT: Ne valider QUE si on atteint strictement le seuil requis
+    return precisionPercent >= requiredPrecision;
+  }, [originalPoints, playerDifficulty]);
+
+  const handlePointMove = (index, newPosition) => {
+    if (isGameWon || isReviewing) return; // Prevent moves if game is won or reviewing
+
+    const newPoints = [...playerPoints];
+    newPoints[index] = { ...newPoints[index], ...newPosition };
+    
+    // Incrémenter les mouvements immédiatement
+    setMoves(prev => prev + 1);
+    
+    // Calculer la nouvelle précision
+    const newPrecision = calculateShapeSimilarity(originalPoints, newPoints);
+    const precisionPercent = newPrecision * 100;
+    const precisionRounded = Math.round(precisionPercent);
+    
+    // Seuils de victoire par difficulté
+    const thresholds = {
+      facile: 96,
+      moyen: 97,
+      difficile: 98
+    };
+    
+    const requiredPrecision = thresholds[playerDifficulty] || 96;
+    
+    // VÉRIFICATION: Victoire atteinte ?
+    const hasWon = precisionPercent >= requiredPrecision;
+    
+    if (hasWon) {
+      // FIGER IMMÉDIATEMENT L'ÉTAT AVANT TOUTE MISE À JOUR
+      setFrozenPoints([...newPoints]); // Sauvegarder les points exacts de la victoire
+      setFrozenPrecision(precisionRounded); // Sauvegarder la précision exacte
+      setIsGameWon(true);
+      
+      const endTime = Date.now();
+      const timeTaken = Math.floor((endTime - startTime) / 1000);
+      setFinalTime(timeTaken);
+
+      const completeGame = async (time) => {
+        // Only attempt to fetch existing scores if not in offline mode
+        let bestScore = null;
+        let isNewRecord = false;
+        if (!isOfflineMode) {
+          try {
+            const existingScores = await base44.entities.GameScore.filter({ 
+              shape_type: currentShapeName,
+              difficulty: playerDifficulty 
+            });
+            // Filtrer les scores pour ne garder que ceux sous 60s
+            const validScores = existingScores.filter(score => score.time <= 60);
+            bestScore = validScores.sort((a, b) => a.time - b.time)[0];
+            setBestTimeForShape(bestScore ? bestScore.time : null);
+            
+            // Vérifier si c'est un nouveau record
+            isNewRecord = !bestScore || time < bestScore.time;
+          } catch (error) {
+            // Gestion silencieuse
+            setBestTimeForShape(null);
+          }
+        }
+
+        // Si c'est un nouveau record, demander la signature
+        if (isNewRecord && !isOfflineMode) {
+          setPendingScoreData({
+            moves: moves + 1,
+            time: time,
+            difficulty: playerDifficulty,
+            shape_type: currentShapeName
+          });
+          setShowSignaturePrompt(true);
+        } else {
+          // Sinon, sauvegarder directement sans nom
+          if (!isOfflineMode) {
+            try {
+              await base44.entities.GameScore.create({
+                moves: moves + 1,
+                time: time,
+                difficulty: playerDifficulty,
+                shape_type: currentShapeName,
+                player_name: 'anonyme'
+              });
+              loadBestScores();
+            } catch (error) {
+              // Gestion silencieuse - la sauvegarde a échoué
+            }
+          }
+        }
+      };
+
+      completeGame(timeTaken);
+      
+      // NE PAS mettre à jour playerPoints ni currentPrecision après la victoire
+      return;
+    }
+    
+    // Seulement si pas de victoire, continuer normalement
+    setPlayerPoints(newPoints);
+    setCurrentPrecision(precisionRounded);
+  };
+
+  const handleSignRecord = async () => {
+    if (!pendingScoreData) return;
+    
+    const playerName = playerNameInput.trim() || 'anonyme';
+    
+    try {
+      await base44.entities.GameScore.create({
+        ...pendingScoreData,
+        player_name: playerName
+      });
+      loadBestScores();
+    } catch (error) {
+      // Gestion silencieuse
+    }
+    
+    setShowSignaturePrompt(false);
+    setPendingScoreData(null);
+    setPlayerNameInput('');
+  };
+
+  const handleSkipSignature = async () => {
+    if (!pendingScoreData) return;
+    
+    try {
+      await base44.entities.GameScore.create({
+        ...pendingScoreData,
+        player_name: 'anonyme'
+      });
+      loadBestScores();
+    } catch (error) {
+      // Gestion silencieuse
+    }
+    
+    setShowSignaturePrompt(false);
+    setPendingScoreData(null);
+    setPlayerNameInput('');
+  };
+
+
+  const resetLevel = () => {
+    setIsGameWon(false);
+    setGameState('preview');
+    setPreviewTimer(4);
+    setFrozenPoints([]); // Reset frozen points on restart
+    setFrozenPrecision(0); // Reset frozen precision on restart
+    setShowSignaturePrompt(false); // Hide prompt if visible
+    setPendingScoreData(null); // Clear pending score data
+
+    // La logique des numéros visibles est supprimée
+
+    const countdown = setInterval(() => {
+      setPreviewTimer(prev => {
+        if (prev <= 1) {
+          clearInterval(countdown);
+          setPlayerPoints([...scrambledPoints]);
+          setMoves(0);
+          setGameState('playing');
+          setStartTime(Date.now());
+          setCurrentPrecision(Math.round(calculateShapeSimilarity(originalPoints, scrambledPoints) * 100)); // Reset precision
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  const goToCommunity = () => {
+    setGameState('menu'); // Reset game state for when returning to game view later
+    setViewMode('community');
+    setShowSignaturePrompt(false); // Hide prompt if visible
+    setPendingScoreData(null); // Clear pending score data
+  };
+
+  const handleReview = () => {
+    if (isGameWon) return; // Cannot review if the game is already won
+    setIsReviewing(true);
+    setTimeout(() => {
+      setIsReviewing(false);
+    }, 1000);
+  };
+
+  const handleCustomShapeSelect = (customShape, difficulty) => {
+    const selectedDifficulty = difficulty || 'facile'; // Assign default value if difficulty is undefined
+    setPlayerDifficulty(selectedDifficulty);
+    setViewMode('game'); // Switch to game view when a shape is selected
+    startNewGame(customShape, selectedDifficulty);
+  };
+
+  return (
+    <>
+      <MobileOptimizations />
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-2 md:p-4">
+        <div className="max-w-4xl mx-auto">
+          {/* HAUT DE PAGE */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center mb-4 md:mb-8"
+          >
+            <div className="flex justify-between items-start mb-2">
+              <div className="flex-1"></div>
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 flex-1">
+                Désembrouille-moi
+              </h1>
+              <div className="flex-1 flex justify-end">
+                <Link to={createPageUrl('Profile')}>
+                  <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
+                    <User className="w-4 h-4" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+            <p className="text-sm md:text-base text-slate-600 px-4">
+              Reconstitue le dessin en remettant les points à leur place
+            </p>
+
+            <div className="flex justify-center gap-1 md:gap-2 mt-4">
+              <Button
+                variant={viewMode === 'community' ? "default" : "outline"}
+                onClick={() => setViewMode('community')}
+                size="sm"
+                className={`text-xs md:text-sm px-3 md:px-4 ${viewMode === 'community' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'border-teal-600 text-teal-700 hover:bg-teal-50'}`}
+              >
+                Dessins de la Communauté
+              </Button>
+              <Button
+                variant={viewMode === 'creator' ? "default" : "outline"}
+                onClick={() => setViewMode('creator')}
+                size="sm"
+                className={`text-xs md:text-sm px-3 md:px-4 ${viewMode === 'creator' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'border-teal-600 text-teal-700 hover:bg-teal-50'}`}
+                disabled={isOfflineMode} // Disable creator in offline mode
+              >
+                Créer
+              </Button>
+            </div>
+            {isOfflineMode && (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-orange-600 text-sm mt-2 font-medium"
+              >
+                Mode hors-ligne activé. Certaines fonctionnalités (création, sauvegarde des scores) sont désactivées.
+              </motion.p>
+            )}
+          </motion.div>
+
+          <AnimatePresence mode="wait">
+            {viewMode === 'creator' && (
+              <motion.div key="creator" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
+                <ShapeCreator onBack={() => setViewMode('community')} canvasWidth={CANVAS_SIZE} canvasHeight={CANVAS_SIZE} />
+              </motion.div>
+            )}
+
+            {viewMode === 'community' && (
+              <motion.div key="community" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
+                <CommunityShapes
+                  onShapeSelect={handleCustomShapeSelect}
+                  tolerances={tolerances}
+                  onTolerancesChange={handleTolerancesChange}
+                  loadBestScores={loadBestScores} // Pass loadBestScores to allow CommunityShapes to refresh scores
+                  fallbackShapes={FALLBACK_SHAPES} // Passe les dessins de secours
+                  isOffline={isOfflineMode} // Informe le composant de l'état
+                />
+              </motion.div>
+            )}
+
+            {viewMode === 'game' && (
+              <motion.div key="game" initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }}>
+                {/* STATS (DESSIN, DIFFICULTÉ) */}
+                <div className="grid grid-cols-2 gap-2 md:gap-4 mb-4 md:mb-6">
+                  <Card className="bg-white/80 backdrop-blur-sm">
+                    <CardContent className="p-2 md:p-4 text-center">
+                      <div className="flex items-center justify-center gap-1 md:gap-2 mb-1">
+                        <Target className="w-3 h-3 md:w-4 md:h-4 text-blue-600" />
+                        <span className="text-xs md:text-sm text-slate-600">Dessin</span>
+                      </div>
+                      <div className="text-base md:text-xl font-bold text-slate-800 truncate px-1">{currentShapeName || '-'}</div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="bg-white/80 backdrop-blur-sm">
+                    <CardContent className="p-2 md:p-4 text-center">
+                      <div className="flex items-center justify-center gap-1 md:gap-2 mb-1">
+                        <Badge className={`${playerDifficulty === 'facile' ? 'bg-green-100 text-green-800' : playerDifficulty === 'moyen' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} text-xs md:text-sm`}>
+                          {playerDifficulty}
+                        </Badge>
+                      </div>
+                      <div className="text-base md:text-xl font-bold text-slate-800">
+                        {playerDifficulty === 'facile' ? '96%' : playerDifficulty === 'moyen' ? '97%' : '98%'}
+                      </div>
+                      <div className="text-xs text-slate-500">requis</div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <Card className="bg-white/90 backdrop-blur-sm shadow-xl border-0">
+                  <CardContent className="p-3 md:p-6">
+                    <AnimatePresence mode="wait">
+                      {gameState === 'menu' && (
+                        // This 'menu' state is now mostly a fallback if someone navigates directly to /game
+                        // or if goToCommunity sets game state to menu. The primary entry is via selecting a shape.
+                        <motion.div key="menu" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
+                          className="text-center space-y-4 md:space-y-6 flex flex-col items-center justify-center h-96">
+                          <Users className="w-12 h-12 text-slate-400 mb-4" />
+                          <h3 className="text-xl font-semibold text-slate-700">Prêt à jouer ?</h3>
+                          <p className="text-slate-500 max-w-sm">Sélectionnez un dessin créé par d'autres joueurs pour commencer une partie.</p>
+                          <Button onClick={() => setViewMode('community')} size="lg" className="bg-blue-600 hover:bg-blue-700">Voir les dessins de la communauté</Button>
+                        </motion.div>
+                      )}
+
+                      {gameState === 'preview' && (
+                        <motion.div key="preview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center space-y-4">
+                          <div className="text-xl md:text-2xl font-bold text-slate-800 mb-4">Mémorise ce dessin !</div>
+                          <div className="text-4xl md:text-6xl font-bold text-blue-600 mb-4">{previewTimer}</div>
+                          <GameCanvas points={originalPoints} isPreview={true} onPointMove={() => { }} width={CANVAS_SIZE} height={CANVAS_SIZE} />
+                        </motion.div>
+                      )}
+
+                      {gameState === 'playing' && (
+                        <motion.div key="playing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+                          {!isGameWon && (
+                              <motion.div key="game-info" className="flex justify-center items-center gap-4 p-3 bg-slate-50 rounded-lg">
+                                <div className="flex items-center gap-2">
+                                  <Clock className="w-4 h-4 text-blue-600" />
+                                  <span className="font-mono text-base font-medium text-slate-700">
+                                    <GameTimer startTime={startTime} />
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Target className="w-4 h-4 text-purple-600" />
+                                  <span className="font-bold text-blue-600">
+                                    {currentPrecision}%
+                                  </span>
+                                </div>
+                              </motion.div>
+                          )}
+
+                          {!isGameWon && (
+                            <div className="flex justify-center items-center gap-4 my-2">
+                               <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={resetLevel}
+                                className="hover:bg-red-50 hover:border-red-200 hover:text-red-600"
+                              >
+                                <RotateCcw className="w-4 h-4 mr-2" />
+                                Recommencer
+                              </Button>
+                               <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleReview}
+                              >
+                                <Eye className="w-4 h-4 mr-2" />
+                                Revoir
+                              </Button>
+                            </div>
+                           )}
+
+                          <GameCanvas
+                            points={isReviewing ? originalPoints : (isGameWon ? frozenPoints : playerPoints)}
+                            isPreview={isReviewing}
+                            onPointMove={handlePointMove}
+                            isLocked={isGameWon}
+                            difficulty={playerDifficulty}
+                            width={CANVAS_SIZE}
+                            height={CANVAS_SIZE}
+                          />
+
+                          <AnimatePresence>
+                            {isGameWon && (
+                              <motion.div key="victory-banner" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                                {showSignaturePrompt ? (
+                                  <Card className="mt-4 bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-400">
+                                    <CardHeader className="text-center pb-3">
+                                      <CardTitle className="flex items-center justify-center gap-2 text-xl text-orange-800">
+                                        <Trophy className="w-6 h-6 text-yellow-600" />
+                                        Nouveau Record ! 🎉
+                                      </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                      <p className="text-center text-slate-700 font-medium">
+                                        Signez votre record pour la postérité !
+                                      </p>
+                                      <Input
+                                        type="text"
+                                        placeholder="Entrez votre nom ou pseudo..."
+                                        value={playerNameInput}
+                                        onChange={(e) => setPlayerNameInput(e.target.value)}
+                                        onKeyPress={(e) => {
+                                          if (e.key === 'Enter') {
+                                            handleSignRecord();
+                                          }
+                                        }}
+                                        className="text-center text-lg"
+                                        autoFocus
+                                      />
+                                      <div className="flex gap-3">
+                                        <Button
+                                          onClick={handleSignRecord}
+                                          className="flex-1 bg-green-600 hover:bg-green-700"
+                                        >
+                                          Valider
+                                        </Button>
+                                        <Button
+                                          onClick={handleSkipSignature}
+                                          variant="outline"
+                                          className="flex-1"
+                                        >
+                                          Peut-être plus tard
+                                        </Button>
+                                      </div>
+                                    </CardContent>
+                                  </Card>
+                                ) : (
+                                  <VictoryBanner
+                                    moves={moves}
+                                    time={finalTime}
+                                    bestTime={bestTimeForShape}
+                                    difficulty={playerDifficulty}
+                                    precision={frozenPrecision}
+                                    shapeName={currentShapeName}
+                                    onGoToCommunity={() => {
+                                      setIsGameWon(false);
+                                      goToCommunity();
+                                    }}
+                                    onPlayAgain={() => {
+                                      setIsGameWon(false);
+                                      startNewGame(currentShape, playerDifficulty);
+                                    }}
+                                  />
+                                )}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </CardContent>
+                </Card>
+
+                {bestScores.length > 0 && viewMode === 'game' && !isGameWon && !isOfflineMode && (
+                  <Card className="mt-4 md:mt-6 bg-white/80 backdrop-blur-sm">
+                    <CardHeader className="pb-2 md:pb-4"><CardTitle className="flex items-center gap-2 text-base md:text-lg"><Trophy className="w-4 h-4 md:w-5 md:h-5 text-yellow-600" />Derniers Scores</CardTitle></CardHeader>
+                    <CardContent className="pt-0">
+                      <div className="grid gap-2">
+                        {bestScores.slice(0, 3).map((score, index) => (
+                          <div key={score.id} className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
+                            <div className="flex items-center gap-2 md:gap-3">
+                              <Badge variant="outline" className="text-xs">#{index + 1}</Badge>
+                              <div className="flex flex-col">
+                                <span className="text-xs md:text-sm font-medium line-clamp-1">{score.shape_type || 'Dessin perso'}</span>
+                                {score.player_name && score.player_name !== 'anonyme' && (
+                                  <span className="text-xs text-slate-500">{score.player_name}</span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 md:gap-3 text-xs text-slate-600">
+                              <Badge className={`${score.difficulty === 'facile' ? 'bg-green-100 text-green-800' : score.difficulty === 'moyen' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} text-xs`}>
+                                {score.difficulty}
+                              </Badge>
+                              <span className="font-bold">{score.time}s</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </>
+  );
+}
