@@ -45,9 +45,7 @@ export default function Profile() {
         setStats({
           totalGames: 0,
           averageTime: 0,
-          averageMoves: 0,
           bestTime: null,
-          bestMoves: null,
           favoriteShape: null,
           byDifficulty: {
             facile: { count: 0, avgTime: 0 },
@@ -62,16 +60,10 @@ export default function Profile() {
       // Calculer les statistiques
       const totalGames = userScores.length;
       const totalTime = userScores.reduce((sum, score) => sum + score.time, 0);
-      const totalMoves = userScores.reduce((sum, score) => sum + score.moves, 0);
       const averageTime = Math.round(totalTime / totalGames);
-      const averageMoves = Math.round(totalMoves / totalGames);
-      
+
       const bestTimeScore = userScores.reduce((best, score) => 
         !best || score.time < best.time ? score : best
-      );
-      
-      const bestMovesScore = userScores.reduce((best, score) => 
-        !best || score.moves < best.moves ? score : best
       );
 
       // Forme la plus jouée
@@ -108,11 +100,8 @@ export default function Profile() {
       setStats({
         totalGames,
         averageTime,
-        averageMoves,
         bestTime: bestTimeScore.time,
         bestTimeShape: bestTimeScore.shape_type,
-        bestMoves: bestMovesScore.moves,
-        bestMovesShape: bestMovesScore.shape_type,
         favoriteShape,
         favoriteShapeCount: shapeCounts[favoriteShape],
         byDifficulty
@@ -131,7 +120,6 @@ export default function Profile() {
       // Badges de performance
       if (bestTimeScore.time <= 10) earnedBadges.push({ name: 'Flash', icon: '⚡', color: 'bg-yellow-100 text-yellow-800' });
       if (bestTimeScore.time <= 20) earnedBadges.push({ name: 'Vitesse Éclair', icon: '🚀', color: 'bg-cyan-100 text-cyan-800' });
-      if (bestMovesScore.moves <= 10) earnedBadges.push({ name: 'Précision Parfaite', icon: '🎯', color: 'bg-green-100 text-green-800' });
 
       // Badges de difficulté
       if (byDifficulty.difficile.count >= 1) earnedBadges.push({ name: 'Courageux', icon: '💪', color: 'bg-orange-100 text-orange-800' });
@@ -351,7 +339,7 @@ export default function Profile() {
         ) : (
           <>
             {/* Statistiques principales */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-3 gap-4 mb-6">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -387,20 +375,6 @@ export default function Profile() {
               >
                 <Card className="bg-white/80 backdrop-blur-sm">
                   <CardContent className="pt-6 text-center">
-                    <Target className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                    <div className="text-3xl font-bold text-slate-800">{stats.averageMoves}</div>
-                    <div className="text-sm text-slate-600">Mouvements moyens</div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-              >
-                <Card className="bg-white/80 backdrop-blur-sm">
-                  <CardContent className="pt-6 text-center">
                     <Zap className="w-8 h-8 text-orange-600 mx-auto mb-2" />
                     <div className="text-3xl font-bold text-slate-800">{stats.bestTime}s</div>
                     <div className="text-sm text-slate-600">Meilleur temps</div>
@@ -432,16 +406,6 @@ export default function Profile() {
                       <div className="text-right">
                         <div className="text-xs text-slate-500">sur</div>
                         <div className="text-sm font-medium text-blue-600">{stats.bestTimeShape}</div>
-                      </div>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                      <div>
-                        <div className="text-sm text-slate-600">Moins de mouvements</div>
-                        <div className="font-semibold text-slate-800">{stats.bestMoves}</div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-xs text-slate-500">sur</div>
-                        <div className="text-sm font-medium text-green-600">{stats.bestMovesShape}</div>
                       </div>
                     </div>
                   </CardContent>
