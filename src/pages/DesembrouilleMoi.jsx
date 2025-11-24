@@ -398,16 +398,7 @@ export default function DesembrouilleMoi() {
       loadBestScores();
     }
     loadTolerances();
-    checkEmailPrompt();
   }, [isOfflineMode]);
-
-  const checkEmailPrompt = () => {
-    const gamesPlayed = parseInt(localStorage.getItem('gamesPlayed') || '0');
-    const emailSubmitted = localStorage.getItem('emailSubmitted');
-    if (!emailSubmitted && gamesPlayed > 0 && gamesPlayed % 20 === 0) {
-      setShowEmailPrompt(true);
-    }
-  };
 
   const loadTolerances = async () => {
     try {
@@ -599,14 +590,14 @@ export default function DesembrouilleMoi() {
       setFinalTime(timeTaken);
 
       const completeGame = async (time) => {
-        // Incrémenter le compteur de parties jouées
-        const currentGames = parseInt(localStorage.getItem('gamesPlayed') || '0');
-        const newGamesCount = currentGames + 1;
-        localStorage.setItem('gamesPlayed', newGamesCount.toString());
+        // Ajouter le temps de cette partie au temps total de jeu
+        const totalPlayTime = parseInt(localStorage.getItem('totalPlayTime') || '0');
+        const newTotalTime = totalPlayTime + time;
+        localStorage.setItem('totalPlayTime', newTotalTime.toString());
 
-        // Vérifier si on doit afficher le prompt email (tous les 20)
+        // Vérifier si on doit afficher le prompt email (après 15 minutes = 900 secondes)
         const emailSubmitted = localStorage.getItem('emailSubmitted');
-        if (!emailSubmitted && newGamesCount % 20 === 0) {
+        if (!emailSubmitted && newTotalTime >= 900 && totalPlayTime < 900) {
           setShowEmailPrompt(true);
         }
 
@@ -965,12 +956,12 @@ export default function DesembrouilleMoi() {
                                   <CardHeader className="text-center pb-3">
                                     <CardTitle className="flex items-center justify-center gap-2 text-lg text-teal-800">
                                       <Trophy className="w-5 h-5 text-teal-600" />
-                                      20 parties jouées ! 🎉
+                                      15 minutes de jeu ! 🎉
                                     </CardTitle>
                                   </CardHeader>
                                   <CardContent className="space-y-3">
                                     <p className="text-center text-sm text-slate-700">
-                                      Laissez votre email pour être averti des nouveaux dessins et défis !
+                                      Vous aimez le jeu ! Laissez votre email pour être averti des nouveaux dessins et défis.
                                     </p>
                                     <Input
                                       type="email"
