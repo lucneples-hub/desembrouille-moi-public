@@ -389,16 +389,35 @@ export default function DesembrouilleMoi() {
   const [pendingScoreData, setPendingScoreData] = useState(null);
   const [showEmailPrompt, setShowEmailPrompt] = useState(false);
   const [emailInput, setEmailInput] = useState('');
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoadingUser, setIsLoadingUser] = useState(true);
 
   const canvasRef = useRef(null);
 
   useEffect(() => {
+    checkAuth();
+  }, []);
+
+  useEffect(() => {
     // On ne charge les scores que si on n'est pas en mode hors-ligne
-    if (!isOfflineMode) {
+    if (!isOfflineMode && currentUser) {
       loadBestScores();
     }
-    loadTolerances();
-  }, [isOfflineMode]);
+    if (currentUser) {
+      loadTolerances();
+    }
+  }, [isOfflineMode, currentUser]);
+
+  const checkAuth = async () => {
+    try {
+      const user = await base44.auth.me();
+      setCurrentUser(user);
+      setIsLoadingUser(false);
+    } catch (error) {
+      // Rediriger vers la page de login si pas connecté
+      base44.auth.redirectToLogin();
+    }
+  };
 
   const loadTolerances = async () => {
     try {
@@ -596,8 +615,8 @@ export default function DesembrouilleMoi() {
         localStorage.setItem('totalPlayTime', newTotalTime.toString());
 
         // Vérifier si on doit afficher le prompt email (après 15 minutes = 900 secondes)
-        const emailSubmitted = localStorage.getItem('emailSubmitted');
-        if (!emailSubmitted && newTotalTime >= 900 && totalPlayTime < 900) {
+        const hasEmail = currentUser && currentUser.notification_email;
+        if (!hasEmail && newTotalTime >= 900 && totalPlayTime < 900) {
           setShowEmailPrompt(true);
         }
 
@@ -705,7 +724,8 @@ export default function DesembrouilleMoi() {
     
     try {
       await base44.auth.updateMe({ notification_email: emailInput.trim() });
-      localStorage.setItem('emailSubmitted', 'true');
+      const updatedUser = await base44.auth.me();
+      setCurrentUser(updatedUser);
       setShowEmailPrompt(false);
       setEmailInput('');
     } catch (error) {
@@ -767,6 +787,17 @@ export default function DesembrouilleMoi() {
     setViewMode('game'); // Switch to game view when a shape is selected
     startNewGame(customShape, selectedDifficulty);
   };
+
+  if (isLoadingUser) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Chargement...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
