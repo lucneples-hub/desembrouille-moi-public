@@ -387,6 +387,8 @@ export default function DesembrouilleMoi() {
   const [showSignaturePrompt, setShowSignaturePrompt] = useState(false);
   const [playerNameInput, setPlayerNameInput] = useState('');
   const [pendingScoreData, setPendingScoreData] = useState(null);
+  const [showEmailPrompt, setShowEmailPrompt] = useState(false);
+  const [emailInput, setEmailInput] = useState('');
 
   const canvasRef = useRef(null);
 
@@ -396,7 +398,16 @@ export default function DesembrouilleMoi() {
       loadBestScores();
     }
     loadTolerances();
+    checkEmailPrompt();
   }, [isOfflineMode]);
+
+  const checkEmailPrompt = () => {
+    const gamesPlayed = parseInt(localStorage.getItem('gamesPlayed') || '0');
+    const emailSubmitted = localStorage.getItem('emailSubmitted');
+    if (!emailSubmitted && gamesPlayed > 0 && gamesPlayed % 20 === 0) {
+      setShowEmailPrompt(true);
+    }
+  };
 
   const loadTolerances = async () => {
     try {
@@ -588,6 +599,17 @@ export default function DesembrouilleMoi() {
       setFinalTime(timeTaken);
 
       const completeGame = async (time) => {
+        // Incrémenter le compteur de parties jouées
+        const currentGames = parseInt(localStorage.getItem('gamesPlayed') || '0');
+        const newGamesCount = currentGames + 1;
+        localStorage.setItem('gamesPlayed', newGamesCount.toString());
+
+        // Vérifier si on doit afficher le prompt email (tous les 20)
+        const emailSubmitted = localStorage.getItem('emailSubmitted');
+        if (!emailSubmitted && newGamesCount % 20 === 0) {
+          setShowEmailPrompt(true);
+        }
+
         // Only attempt to fetch existing scores if not in offline mode
         let bestScore = null;
         let isNewRecord = false;
@@ -599,9 +621,9 @@ export default function DesembrouilleMoi() {
             });
             // Filtrer les scores pour ne garder que ceux sous 60s
             const validScores = existingScores.filter(score => score.time <= 60);
-            bestScore = validScores.sort((a, b) => a.time - b.time)[0];
+            bestScore = validScores.sort((a, b) => a.time - b.times)[0];
             setBestTimeForShape(bestScore ? bestScore.time : null);
-            
+
             // Vérifier si c'est un nouveau record
             isNewRecord = !bestScore || time < bestScore.time;
           } catch (error) {
@@ -685,6 +707,24 @@ export default function DesembrouilleMoi() {
     setShowSignaturePrompt(false);
     setPendingScoreData(null);
     setPlayerNameInput('');
+  };
+
+  const handleEmailSubmit = async () => {
+    if (!emailInput.trim()) return;
+    
+    try {
+      await base44.auth.updateMe({ notification_email: emailInput.trim() });
+      localStorage.setItem('emailSubmitted', 'true');
+      setShowEmailPrompt(false);
+      setEmailInput('');
+    } catch (error) {
+      // Gestion silencieuse
+    }
+  };
+
+  const handleSkipEmail = () => {
+    setShowEmailPrompt(false);
+    setEmailInput('');
   };
 
 
@@ -919,6 +959,51 @@ export default function DesembrouilleMoi() {
                           />
 
                           <AnimatePresence>
+                            {showEmailPrompt && (
+                              <motion.div key="email-prompt" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>
+                                <Card className="mt-4 bg-gradient-to-r from-teal-50 to-blue-50 border-2 border-teal-300">
+                                  <CardHeader className="text-center pb-3">
+                                    <CardTitle className="flex items-center justify-center gap-2 text-lg text-teal-800">
+                                      <Trophy className="w-5 h-5 text-teal-600" />
+                                      20 parties jouées ! 🎉
+                                    </CardTitle>
+                                  </CardHeader>
+                                  <CardContent className="space-y-3">
+                                    <p className="text-center text-sm text-slate-700">
+                                      Laissez votre email pour être averti des nouveaux dessins et défis !
+                                    </p>
+                                    <Input
+                                      type="email"
+                                      placeholder="votre@email.com"
+                                      value={emailInput}
+                                      onChange={(e) => setEmailInput(e.target.value)}
+                                      onKeyPress={(e) => {
+                                        if (e.key === 'Enter') {
+                                          handleEmailSubmit();
+                                        }
+                                      }}
+                                      className="text-center"
+                                    />
+                                    <div className="flex gap-2">
+                                      <Button
+                                        onClick={handleEmailSubmit}
+                                        className="flex-1 bg-teal-600 hover:bg-teal-700 text-sm"
+                                      >
+                                        M'inscrire
+                                      </Button>
+                                      <Button
+                                        onClick={handleSkipEmail}
+                                        variant="outline"
+                                        className="flex-1 text-sm"
+                                      >
+                                        Peut-être plus tard
+                                      </Button>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              </motion.div>
+                            )}
+
                             {isGameWon && (
                               <motion.div key="victory-banner" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
                                 {showSignaturePrompt ? (
