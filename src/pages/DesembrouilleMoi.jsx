@@ -868,6 +868,7 @@ export default function DesembrouilleMoi() {
                       setViewMode('game');
                       startNewGame(shape, difficulty);
                     }}
+                    isOffline={isOfflineMode}
                   />
                 </motion.div>
               )}
