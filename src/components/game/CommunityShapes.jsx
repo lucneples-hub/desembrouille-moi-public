@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,7 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, Search, Play, Eye, Users, Trash2, BarChart, Settings, WifiOff } from 'lucide-react';
+import { ArrowLeft, Search, Play, Eye, Users, Trash2, BarChart, Settings, WifiOff, Trophy, MessageCircle } from 'lucide-react';
+import ShapeLeaderboard from './ShapeLeaderboard';
+import ShapeComments from './ShapeComments';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const getDifficultyDescription = (tolerance) => `Précision requise : ${Math.round(tolerance * 100)}% de tolérance.`;
@@ -256,7 +257,10 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                 <div className="p-2 border-t bg-slate-50 flex justify-center items-center gap-2">
                    <Button size="sm" onClick={() => handlePlayShape(shape)} className="flex-1 bg-blue-600 hover:bg-blue-700">
                      <Play className="w-4 h-4 mr-1" />
-                     Jouer {shape.suggested_difficulty ? `(${capitalize(shape.suggested_difficulty)})` : ''}
+                     Jouer
+                   </Button>
+                   <Button size="sm" variant="outline" onClick={() => setPreviewShape(shape)} className="h-8 w-8 p-0">
+                     <Eye className="w-4 h-4" />
                    </Button>
                    {userRole === 'admin' && (
                       <Button variant="destructive" size="icon" onClick={() => handleDeleteShape(shape.id)} className="h-8 w-8" disabled={isOffline}>
@@ -310,6 +314,12 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                   <Play className="w-4 h-4 mr-1" />Jouer
                 </Button>
               </div>
+              
+              {/* Classement des meilleurs temps */}
+              <ShapeLeaderboard shapeName={previewShape.name} isOffline={isOffline} />
+              
+              {/* Commentaires */}
+              <ShapeComments shapeName={previewShape.name} isOffline={isOffline} />
             </CardContent>
           </Card>
         </div>
