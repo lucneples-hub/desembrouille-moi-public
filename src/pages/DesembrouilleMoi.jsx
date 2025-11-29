@@ -859,10 +859,18 @@ export default function DesembrouilleMoi() {
 
           <AnimatePresence mode="wait">
             {viewMode === 'creator' && (
-              <motion.div key="creator" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-                <ShapeCreator onBack={() => setViewMode('community')} canvasWidth={CANVAS_SIZE} canvasHeight={CANVAS_SIZE} />
-              </motion.div>
-            )}
+                <motion.div key="creator" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
+                  <ShapeCreator 
+                    onBack={() => setViewMode('community')} 
+                    canvasWidth={CANVAS_SIZE} 
+                    canvasHeight={CANVAS_SIZE}
+                    onPlayLocalShape={(shape, difficulty) => {
+                      setViewMode('game');
+                      startNewGame(shape, difficulty);
+                    }}
+                  />
+                </motion.div>
+              )}
 
             {viewMode === 'community' && (
               <motion.div key="community" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
