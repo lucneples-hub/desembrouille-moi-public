@@ -878,35 +878,16 @@ export default function DesembrouilleMoi() {
             )}
 
             {viewMode === 'game' && (
-              <motion.div key="game" initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }}>
-                {/* STATS (DESSIN, DIFFICULTÉ) */}
-                <div className="grid grid-cols-2 gap-2 md:gap-4 mb-4 md:mb-6">
-                  <Card className="bg-white/80 backdrop-blur-sm">
-                    <CardContent className="p-2 md:p-4 text-center">
-                      <div className="flex items-center justify-center gap-1 md:gap-2 mb-1">
-                        <Target className="w-3 h-3 md:w-4 md:h-4 text-blue-600" />
-                        <span className="text-xs md:text-sm text-slate-600">Dessin</span>
-                      </div>
-                      <div className="text-base md:text-xl font-bold text-slate-800 truncate px-1">{currentShapeName || '-'}</div>
-                    </CardContent>
-                  </Card>
+                <motion.div key="game" initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }}>
+                  {/* STATS COMPACTES (DESSIN, DIFFICULTÉ) */}
+                  <div className="flex justify-center items-center gap-3 mb-2 md:mb-4">
+                    <span className="text-sm md:text-base font-bold text-slate-800 truncate max-w-[150px]">{currentShapeName || '-'}</span>
+                    <Badge className={`${playerDifficulty === 'facile' ? 'bg-green-100 text-green-800' : playerDifficulty === 'moyen' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} text-xs`}>
+                      {playerDifficulty} ({playerDifficulty === 'facile' ? '96%' : playerDifficulty === 'moyen' ? '97%' : '98%'})
+                    </Badge>
+                  </div>
 
-                  <Card className="bg-white/80 backdrop-blur-sm">
-                    <CardContent className="p-2 md:p-4 text-center">
-                      <div className="flex items-center justify-center gap-1 md:gap-2 mb-1">
-                        <Badge className={`${playerDifficulty === 'facile' ? 'bg-green-100 text-green-800' : playerDifficulty === 'moyen' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} text-xs md:text-sm`}>
-                          {playerDifficulty}
-                        </Badge>
-                      </div>
-                      <div className="text-base md:text-xl font-bold text-slate-800">
-                        {playerDifficulty === 'facile' ? '96%' : playerDifficulty === 'moyen' ? '97%' : '98%'}
-                      </div>
-                      <div className="text-xs text-slate-500">requis</div>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                <Card className="bg-white/90 backdrop-blur-sm shadow-xl border-0">
+                  <Card className="bg-white/90 backdrop-blur-sm shadow-xl border-0 p-0">
                   <CardContent className="p-3 md:p-6">
                     <AnimatePresence mode="wait">
                       {gameState === 'menu' && (
