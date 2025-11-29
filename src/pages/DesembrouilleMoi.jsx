@@ -951,15 +951,17 @@ export default function DesembrouilleMoi() {
                             </div>
                            )}
 
-                          <GameCanvas
-                            points={isReviewing ? originalPoints : (isGameWon ? frozenPoints : playerPoints)}
-                            isPreview={isReviewing}
-                            onPointMove={handlePointMove}
-                            isLocked={isGameWon}
-                            difficulty={playerDifficulty}
-                            width={CANVAS_SIZE}
-                            height={CANVAS_SIZE}
-                          />
+                          <div className="w-full max-w-[400px] mx-auto">
+                            <GameCanvas
+                              points={isReviewing ? originalPoints : (isGameWon ? frozenPoints : playerPoints)}
+                              isPreview={isReviewing}
+                              onPointMove={handlePointMove}
+                              isLocked={isGameWon}
+                              difficulty={playerDifficulty}
+                              width={CANVAS_SIZE}
+                              height={CANVAS_SIZE}
+                            />
+                          </div>
 
                           {/* Barre de progression */}
                           {!isGameWon && (
