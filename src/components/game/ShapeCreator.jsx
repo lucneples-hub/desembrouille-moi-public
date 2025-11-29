@@ -354,6 +354,15 @@ export default function ShapeCreator({ onBack }) {
                     <Button
                       variant="outline"
                       size="sm"
+                      onClick={undo}
+                      disabled={history.length === 0}
+                      title="Annuler"
+                    >
+                      <Undo2 className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => {
                         setPoints([]);
                         setSelectedPoint(null);
