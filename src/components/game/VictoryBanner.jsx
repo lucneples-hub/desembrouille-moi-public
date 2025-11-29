@@ -168,6 +168,38 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
               <div className="text-lg font-bold text-blue-800">{bestTime}s</div>
             </div>
           )}
+
+          {/* Records par difficulté */}
+          <div className="p-3 bg-white/80 rounded-lg border">
+            <div className="text-xs text-slate-600 mb-2 flex items-center justify-center gap-1">
+              <Clock className="w-3 h-3" />
+              Records pour "{shapeName}"
+            </div>
+            {loadingScores ? (
+              <div className="text-center text-sm text-slate-400">Chargement...</div>
+            ) : (
+              <div className="grid grid-cols-3 gap-2">
+                {['facile', 'moyen', 'difficile'].map((diff) => (
+                  <div 
+                    key={diff} 
+                    className={`text-center p-2 rounded-lg ${diff === difficulty ? 'ring-2 ring-blue-400' : ''} ${
+                      diff === 'facile' ? 'bg-green-50' : diff === 'moyen' ? 'bg-yellow-50' : 'bg-red-50'
+                    }`}
+                  >
+                    <Badge className={`${difficultyColors[diff]} text-xs mb-1`}>{diff}</Badge>
+                    <div className={`text-sm font-bold ${
+                      diff === 'facile' ? 'text-green-700' : diff === 'moyen' ? 'text-yellow-700' : 'text-red-700'
+                    }`}>
+                      {allBestTimes[diff] ? `${allBestTimes[diff].time}s` : '-'}
+                    </div>
+                    {allBestTimes[diff]?.player_name && allBestTimes[diff].player_name !== 'anonyme' && (
+                      <div className="text-xs text-slate-500 truncate">{allBestTimes[diff].player_name}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
           
           <div className="flex flex-col sm:flex-row gap-3">
             <Button
