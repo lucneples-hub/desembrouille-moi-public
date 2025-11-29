@@ -117,12 +117,11 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
     >
         <svg
           ref={svgRef}
-          width={width || 400}
-          height={height || 400}
           viewBox="0 0 400 400"
-          className="border-2 border-slate-200 rounded-xl bg-orange-200 shadow-inner select-none"
+          className="w-full h-auto border-2 border-slate-200 rounded-xl bg-orange-200 shadow-inner select-none"
           style={{ 
             touchAction: 'none',
+            aspectRatio: '1 / 1',
           }}
           onContextMenu={(e) => e.preventDefault()}
         >
