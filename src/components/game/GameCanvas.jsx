@@ -124,6 +124,7 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
           style={{ 
             touchAction: 'none',
           }}
+          onContextMenu={(e) => e.preventDefault()}
         >
           {/* Les zones cibles ne sont plus affichées car la validation est géométrique */}
 
