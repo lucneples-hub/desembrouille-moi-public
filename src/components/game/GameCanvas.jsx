@@ -192,8 +192,8 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
                   stiffness: 200
                 }}
                 // whileHover and whileTap still provide visual feedback on the actual visible circle
-                whileHover={!isPreview && !isLocked ? { scale: 1.1 } : {}}
-                whileTap={!isPreview && !isLocked ? { scale: 0.95 } : {}}
+                whileHover={{}}
+                whileTap={{}}
               />
             </motion.g>
           )})}
