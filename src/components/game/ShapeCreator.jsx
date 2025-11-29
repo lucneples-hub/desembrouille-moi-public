@@ -16,7 +16,8 @@ import {
   Link, 
   Unlink,
   ArrowLeft,
-  Lightbulb
+  Lightbulb,
+  Undo2
 } from 'lucide-react';
 
 export default function ShapeCreator({ onBack }) {
@@ -29,8 +30,22 @@ export default function ShapeCreator({ onBack }) {
   const [showConnections, setShowConnections] = useState(true);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [history, setHistory] = useState([]);
 
   const svgRef = useRef(null);
+
+  const saveToHistory = (currentPoints) => {
+    setHistory(prev => [...prev, JSON.parse(JSON.stringify(currentPoints))]);
+  };
+
+  const undo = () => {
+    if (history.length === 0) return;
+    const previousState = history[history.length - 1];
+    setHistory(prev => prev.slice(0, -1));
+    setPoints(previousState);
+    setSelectedPoint(null);
+    setConnectingMode(false);
+  };
 
   const addPoint = useCallback((e) => {
     if (isPreviewMode || connectingMode) return;
