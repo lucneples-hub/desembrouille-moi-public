@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle }
   from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Play, RotateCcw, Trophy, Clock, Target, Users, Eye, User } from 'lucide-react';
+import { Play, RotateCcw, Trophy, Clock, Target, Users, Eye, User, Share2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from './utils';
@@ -391,6 +391,11 @@ export default function DesembrouilleMoi() {
   const [emailInput, setEmailInput] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [shareEmail, setShareEmail] = useState('');
+  const [sharePseudo, setSharePseudo] = useState('');
+  const [shareContact, setShareContact] = useState('');
+  const [isSendingShare, setIsSendingShare] = useState(false);
 
   const canvasRef = useRef(null);
 
@@ -738,6 +743,57 @@ export default function DesembrouilleMoi() {
     setEmailInput('');
   };
 
+  const handleShareGame = async () => {
+    if (!shareContact.trim()) {
+      alert('Veuillez saisir un email ou numéro de téléphone.');
+      return;
+    }
+
+    const pseudo = sharePseudo.trim() || 'Un ami';
+    const gameUrl = window.location.href;
+    const message = `${pseudo} t'invite à jouer à Désembrouille-moi ! Essaie de battre ses records 🎮 ${gameUrl}`;
+
+    // Détecter si c'est un email ou un téléphone
+    const isEmail = shareContact.includes('@');
+    const isPhone = /^[\d\s\+\-\.]+$/.test(shareContact.replace(/\s/g, ''));
+
+    if (isEmail) {
+      // Envoyer par email via l'intégration
+      setIsSendingShare(true);
+      try {
+        await base44.integrations.Core.SendEmail({
+          to: shareContact.trim(),
+          subject: `${pseudo} t'invite à jouer à Désembrouille-moi !`,
+          body: `Salut !\n\n${pseudo} t'invite à jouer à Désembrouille-moi, un jeu de puzzle où tu dois reconstituer des dessins.\n\nEssaie de battre ses records ! 🎮\n\nClique ici pour jouer : ${gameUrl}\n\nBon jeu !`
+        });
+        alert('Invitation envoyée par email !');
+        setShowShareModal(false);
+        setShareContact('');
+      } catch (error) {
+        alert('Erreur lors de l\'envoi. Veuillez réessayer.');
+      }
+      setIsSendingShare(false);
+    } else if (isPhone) {
+      // Ouvrir l'app SMS
+      const smsUrl = `sms:${shareContact.replace(/\s/g, '')}?body=${encodeURIComponent(message)}`;
+      window.open(smsUrl, '_blank');
+      setShowShareModal(false);
+      setShareContact('');
+    } else {
+      alert('Format invalide. Entrez un email ou un numéro de téléphone.');
+    }
+
+    // Sauvegarder le pseudo si renseigné
+    if (sharePseudo.trim() && shareEmail.trim()) {
+      try {
+        await base44.auth.updateMe({ 
+          pseudo: sharePseudo.trim(),
+          notification_email: shareEmail.trim() 
+        });
+      } catch (e) {}
+    }
+  };
+
 
   const resetLevel = () => {
     setIsGameWon(false);
@@ -811,18 +867,27 @@ export default function DesembrouilleMoi() {
             className="text-center mb-4 md:mb-8"
           >
             <div className="flex justify-between items-start mb-2">
-              <div className="flex-1"></div>
-              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 flex-1">
-                Désembrouille-moi
-              </h1>
-              <div className="flex-1 flex justify-end">
-                <Link to={createPageUrl('Profile')}>
-                  <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
-                    <User className="w-4 h-4" />
-                  </Button>
-                </Link>
-              </div>
-            </div>
+                              <div className="flex-1 flex justify-start">
+                                <Button 
+                                  variant="outline" 
+                                  size="icon" 
+                                  className="border-teal-600 text-teal-700 hover:bg-teal-50"
+                                  onClick={() => setShowShareModal(true)}
+                                >
+                                  <Share2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 flex-1 text-center">
+                                Désembrouille-moi
+                              </h1>
+                              <div className="flex-1 flex justify-end">
+                                <Link to={createPageUrl('Profile')}>
+                                  <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
+                                    <User className="w-4 h-4" />
+                                  </Button>
+                                </Link>
+                              </div>
+                            </div>
             <p className="text-sm md:text-base text-slate-600 px-4">
               Reconstitue le dessin en remettant les points à leur place
             </p>
@@ -847,15 +912,103 @@ export default function DesembrouilleMoi() {
               </Button>
             </div>
             {isOfflineMode && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-orange-600 text-sm mt-2 font-medium"
-              >
-                Mode hors-ligne activé. Certaines fonctionnalités (création, sauvegarde des scores) sont désactivées.
-              </motion.p>
-            )}
-          </motion.div>
+                              <motion.p
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="text-orange-600 text-sm mt-2 font-medium"
+                              >
+                                Mode hors-ligne activé. Certaines fonctionnalités (création, sauvegarde des scores) sont désactivées.
+                              </motion.p>
+                            )}
+                          </motion.div>
+
+                          {/* Modal Partage */}
+                          <AnimatePresence>
+                            {showShareModal && (
+                              <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+                                onClick={() => setShowShareModal(false)}
+                              >
+                                <motion.div
+                                  initial={{ scale: 0.9, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  exit={{ scale: 0.9, opacity: 0 }}
+                                  className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <div className="flex justify-between items-center mb-4">
+                                    <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                      <Share2 className="w-5 h-5 text-teal-600" />
+                                      Partager le jeu
+                                    </h2>
+                                    <Button variant="ghost" size="icon" onClick={() => setShowShareModal(false)}>
+                                      <X className="w-5 h-5" />
+                                    </Button>
+                                  </div>
+
+                                  <div className="space-y-4">
+                                    <div>
+                                      <label className="block text-sm font-medium text-slate-700 mb-1">
+                                        Votre email
+                                      </label>
+                                      <Input
+                                        type="email"
+                                        placeholder="votre@email.com"
+                                        value={shareEmail}
+                                        onChange={(e) => setShareEmail(e.target.value)}
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <label className="block text-sm font-medium text-slate-700 mb-1">
+                                        Votre pseudo
+                                      </label>
+                                      <Input
+                                        type="text"
+                                        placeholder="Ex: Champion42"
+                                        value={sharePseudo}
+                                        onChange={(e) => setSharePseudo(e.target.value)}
+                                      />
+                                      <p className="text-xs text-slate-500 mt-1">
+                                        Ce pseudo servira à signer vos créations et records
+                                      </p>
+                                    </div>
+
+                                    <div className="border-t pt-4">
+                                      <label className="block text-sm font-medium text-slate-700 mb-1">
+                                        Email ou téléphone du destinataire
+                                      </label>
+                                      <Input
+                                        type="text"
+                                        placeholder="ami@email.com ou 06 12 34 56 78"
+                                        value={shareContact}
+                                        onChange={(e) => setShareContact(e.target.value)}
+                                      />
+                                      <p className="text-xs text-slate-500 mt-1">
+                                        Envoyez une invitation par email ou SMS
+                                      </p>
+                                    </div>
+
+                                    <div className="bg-slate-50 rounded-lg p-3 text-sm text-slate-600">
+                                      <p className="font-medium mb-1">Aperçu du message :</p>
+                                      <p className="italic">"{sharePseudo.trim() || 'Un ami'} t'invite à jouer à Désembrouille-moi ! Essaie de battre ses records 🎮"</p>
+                                    </div>
+
+                                    <Button
+                                      onClick={handleShareGame}
+                                      disabled={isSendingShare || !shareContact.trim()}
+                                      className="w-full bg-teal-600 hover:bg-teal-700"
+                                    >
+                                      {isSendingShare ? 'Envoi...' : 'Envoyer l\'invitation'}
+                                    </Button>
+                                  </div>
+                                </motion.div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
 
           <AnimatePresence mode="wait">
             {viewMode === 'creator' && (
