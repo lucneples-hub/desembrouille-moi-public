@@ -18,13 +18,11 @@ import {
   ArrowLeft,
   Lightbulb,
   Undo2,
-  HardDrive,
-  Play,
-  Pencil,
-  FolderOpen
+  HardDrive
 } from 'lucide-react';
+import LocalShapesManager from './LocalShapesManager';
 
-export default function ShapeCreator({ onBack, onPlayLocalShape }) {
+export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const [points, setPoints] = useState([]);
   const [connections, setConnections] = useState([]);
   const [selectedPoint, setSelectedPoint] = useState(null);
@@ -36,7 +34,6 @@ export default function ShapeCreator({ onBack, onPlayLocalShape }) {
   const [isSaving, setIsSaving] = useState(false);
   const [history, setHistory] = useState([]);
   const [localShapes, setLocalShapes] = useState([]);
-  const [showLocalShapes, setShowLocalShapes] = useState(false);
   const [editingLocalIndex, setEditingLocalIndex] = useState(null);
 
   // Charger les dessins locaux au démarrage
@@ -84,19 +81,12 @@ export default function ShapeCreator({ onBack, onPlayLocalShape }) {
     setHistory([]);
   };
 
-  const deleteLocalShape = (index) => {
-    if (!confirm('Supprimer ce dessin local ?')) return;
-    const updatedShapes = localShapes.filter((_, i) => i !== index);
-    saveLocalShapes(updatedShapes);
-  };
-
   const editLocalShape = (index) => {
     const shape = localShapes[index];
     setPoints(shape.points);
     setShapeName(shape.name);
-    setDifficulty(shape.difficulty);
+    setDifficulty(shape.difficulty || 'moyen');
     setEditingLocalIndex(index);
-    setShowLocalShapes(false);
     setHistory([]);
   };
 
@@ -107,7 +97,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape }) {
         creator_name: 'Moi',
         is_approved: true,
         plays_count: 0
-      }, shape.difficulty);
+      }, shape.difficulty || 'moyen');
     }
   };
 
@@ -594,66 +584,13 @@ export default function ShapeCreator({ onBack, onPlayLocalShape }) {
           </Card>
 
           {/* Section Mes dessins locaux */}
-          <Card>
-            <CardHeader className="cursor-pointer" onClick={() => setShowLocalShapes(!showLocalShapes)}>
-              <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FolderOpen className="w-5 h-5 text-blue-500" />
-                  Mes dessins ({localShapes.length})
-                </div>
-                <Badge variant="outline">{showLocalShapes ? '▲' : '▼'}</Badge>
-              </CardTitle>
-            </CardHeader>
-            {showLocalShapes && (
-              <CardContent className="space-y-3 max-h-64 overflow-y-auto">
-                {localShapes.length === 0 ? (
-                  <p className="text-sm text-slate-500 text-center py-4">
-                    Aucun dessin sauvegardé localement
-                  </p>
-                ) : (
-                  localShapes.map((shape, index) => (
-                    <div key={shape.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
-                      <div className="flex-1 min-w-0">
-                        <div className="font-medium text-sm truncate">{shape.name}</div>
-                        <div className="text-xs text-slate-500">
-                          {shape.points.length} points • {shape.difficulty}
-                        </div>
-                      </div>
-                      <div className="flex gap-1 ml-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-green-600 hover:bg-green-50"
-                          onClick={() => playLocalShape(shape)}
-                          title="Jouer"
-                        >
-                          <Play className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-blue-600 hover:bg-blue-50"
-                          onClick={() => editLocalShape(index)}
-                          title="Modifier"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-red-600 hover:bg-red-50"
-                          onClick={() => deleteLocalShape(index)}
-                          title="Supprimer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </CardContent>
-            )}
-          </Card>
+          <LocalShapesManager
+            localShapes={localShapes}
+            onSaveLocalShapes={saveLocalShapes}
+            onPlayShape={playLocalShape}
+            onEditShape={editLocalShape}
+            isOffline={isOffline}
+          />
         </div>
       </div>
     </div>
