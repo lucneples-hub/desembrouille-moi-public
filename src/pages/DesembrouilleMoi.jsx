@@ -887,8 +887,8 @@ export default function DesembrouilleMoi() {
                     </Badge>
                   </div>
 
-                  <Card className="bg-white/90 backdrop-blur-sm shadow-xl border-0 p-0">
-                  <CardContent className="p-3 md:p-6">
+                  <Card className="bg-white/90 backdrop-blur-sm shadow-xl border-0">
+                    <CardContent className="p-2 md:p-6">
                     <AnimatePresence mode="wait">
                       {gameState === 'menu' && (
                         // This 'menu' state is now mostly a fallback if someone navigates directly to /game
