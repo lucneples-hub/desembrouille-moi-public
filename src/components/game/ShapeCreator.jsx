@@ -66,10 +66,12 @@ export default function ShapeCreator({ onBack }) {
       connections: []
     };
     
+    saveToHistory(points);
     setPoints(prev => [...prev, newPoint]);
-  }, [isPreviewMode, connectingMode]);
+  }, [isPreviewMode, connectingMode, points]);
 
   const removePoint = (index) => {
+    saveToHistory(points);
     // Supprimer toutes les connexions vers ce point
     setPoints(prev => prev.map((point, i) => ({
       ...point,
@@ -95,6 +97,7 @@ export default function ShapeCreator({ onBack }) {
     if (connectingMode) {
       if (selectedPoint !== null && selectedPoint !== index) {
         // Créer une connexion bidirectionnelle
+        saveToHistory(points);
         setPoints(prev => prev.map((point, i) => {
           if (i === selectedPoint && !point.connections.includes(index)) {
             return { ...point, connections: [...point.connections, index] };
@@ -117,6 +120,7 @@ export default function ShapeCreator({ onBack }) {
   };
 
   const removeConnection = (pointIndex, connectionIndex) => {
+    saveToHistory(points);
     const connectedPoint = points[pointIndex].connections[connectionIndex];
     
     setPoints(prev => prev.map((point, i) => {
