@@ -95,7 +95,9 @@ export default function ShapeCreator({ onBack }) {
         setSelectedPoint(index);
       }
     } else {
-      setSelectedPoint(selectedPoint === index ? null : index);
+      // Cliquer sur un point active le mode connexion
+      setSelectedPoint(index);
+      setConnectingMode(true);
     }
   };
 
