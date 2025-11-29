@@ -1,4 +1,3 @@
-
 import React, { useRef, useEffect, useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
 
@@ -8,7 +7,8 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
   const [dragState, setDragState] = useState({
     isDragging: false,
     draggedIndex: null,
-    offset: { x: 0, y: 0 }
+    offset: { x: 0, y: 0 },
+    currentPos: null // Position pendant le drag, avant de relâcher
   });
 
   const getMousePosition = (e) => {
@@ -53,7 +53,8 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
       offset: {
         x: mousePos.x - point.x,
         y: mousePos.y - point.y
-      }
+      },
+      currentPos: { x: point.x, y: point.y }
     });
   };
 
@@ -71,16 +72,25 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
     const constrainedX = Math.max(15, Math.min(385, newX));
     const constrainedY = Math.max(15, Math.min(385, newY));
     
-    onPointMove(dragState.draggedIndex, { x: constrainedX, y: constrainedY });
-  }, [dragState, onPointMove]);
+    // Met à jour uniquement la position visuelle locale, pas les vrais points
+    setDragState(prev => ({
+      ...prev,
+      currentPos: { x: constrainedX, y: constrainedY }
+    }));
+  }, [dragState.isDragging, dragState.draggedIndex, dragState.offset]);
 
   const handleMouseUp = useCallback(() => {
+    // Appliquer le mouvement seulement au relâchement
+    if (dragState.isDragging && dragState.draggedIndex !== null && dragState.currentPos) {
+      onPointMove(dragState.draggedIndex, dragState.currentPos);
+    }
     setDragState({
       isDragging: false,
       draggedIndex: null,
-      offset: { x: 0, y: 0 }
+      offset: { x: 0, y: 0 },
+      currentPos: null
     });
-  }, []);
+  }, [dragState, onPointMove]);
 
   useEffect(() => {
     if (dragState.isDragging) {
@@ -118,14 +128,25 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
           {/* Les zones cibles ne sont plus affichées car la validation est géométrique */}
 
           {/* Lignes entre points connectés */}
-          {points.map((point, index) => 
-            point.connections && point.connections.map(connectedIndex => (
+          {points.map((point, index) => {
+            // Utiliser la position de drag si ce point est en cours de déplacement
+            const displayPoint = (dragState.draggedIndex === index && dragState.currentPos) 
+              ? dragState.currentPos 
+              : point;
+            
+            return point.connections && point.connections.map(connectedIndex => {
+              const connectedPoint = points[connectedIndex];
+              const displayConnected = (dragState.draggedIndex === connectedIndex && dragState.currentPos)
+                ? dragState.currentPos
+                : connectedPoint;
+              
+              return (
               <motion.line
                 key={`${index}-${connectedIndex}`}
-                x1={point.x}
-                y1={point.y}
-                x2={(points[connectedIndex] && points[connectedIndex].x) || 0}
-                y2={(points[connectedIndex] && points[connectedIndex].y) || 0}
+                x1={displayPoint.x}
+                y1={displayPoint.y}
+                x2={(displayConnected && displayConnected.x) || 0}
+                y2={(displayConnected && displayConnected.y) || 0}
                 stroke={isPreview ? "#3b82f6" : "#64748b"}
                 strokeWidth={isPreview ? "4" : "3"}
                 strokeLinecap="round"
@@ -133,17 +154,21 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               />
-            ))
-          )}
+            )});
+          })}
           
           {/* Points */}
-          {points.map((point, index) => (
+          {points.map((point, index) => {
+            // Utiliser la position de drag si ce point est en cours de déplacement
+            const displayPoint = (dragState.draggedIndex === index && dragState.currentPos) 
+              ? dragState.currentPos 
+              : point;
+            
+            return (
             <motion.g key={index}>
-              {/* Ergonomic improvement: Larger, invisible hit area for easier dragging */}
-              {/* The previous transparent circle for hit area is removed to restore direct point interaction */}
               <motion.circle
-                cx={point.x}
-                cy={point.y}
+                cx={displayPoint.x}
+                cy={displayPoint.y}
                 r={isPreview ? "10" : "15"}
                 fill={
                   dragState.draggedIndex === index ? "#ef4444" :
@@ -170,9 +195,8 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
                 whileHover={!isPreview && !isLocked ? { scale: 1.1 } : {}}
                 whileTap={!isPreview && !isLocked ? { scale: 0.95 } : {}}
               />
-              {/* Les numéros sur les points sont supprimés car la difficulté est gérée par la tolérance */}
             </motion.g>
-          ))}
+          )})}
         </svg>
     </motion.div>
   );
