@@ -1,11 +1,39 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, Users, Award, Target, Star, Share2 } from 'lucide-react';
+import { Trophy, Users, Award, Target, Star, Share2, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { base44 } from '@/api/base44Client';
 
 export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName }) {
+  const [allBestTimes, setAllBestTimes] = useState({ facile: null, moyen: null, difficile: null });
+  const [loadingScores, setLoadingScores] = useState(true);
+
+  useEffect(() => {
+    const loadAllBestTimes = async () => {
+      try {
+        const scores = await base44.entities.GameScore.filter({ shape_type: shapeName });
+        const validScores = scores.filter(s => s.time <= 60);
+        
+        const bestByDifficulty = { facile: null, moyen: null, difficile: null };
+        validScores.forEach(score => {
+          if (!bestByDifficulty[score.difficulty] || score.time < bestByDifficulty[score.difficulty].time) {
+            bestByDifficulty[score.difficulty] = score;
+          }
+        });
+        
+        setAllBestTimes(bestByDifficulty);
+      } catch (error) {
+        // Silently fail
+      }
+      setLoadingScores(false);
+    };
+    
+    if (shapeName) {
+      loadAllBestTimes();
+    }
+  }, [shapeName]);
   const getPerformanceMessage = () => {
     if (time <= 15) return { message: "Incroyable rapidité !", color: "text-blue-600", icon: "⚡" };
     if (time <= 30) return { message: "Très rapide !", color: "text-purple-600", icon: "🚀" };
