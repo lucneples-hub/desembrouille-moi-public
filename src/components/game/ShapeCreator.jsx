@@ -218,8 +218,8 @@ export default function ShapeCreator({ onBack }) {
                           y1={0}
                           x2={i * 20}
                           y2={400}
-                          stroke={i % 5 === 0 ? "#64748b" : "#94a3b8"}
-                          strokeWidth={i % 5 === 0 ? "1" : "0.5"}
+                          stroke="#78716c"
+                          strokeWidth="0.5"
                         />
                       ))}
                       {/* Lignes horizontales */}
@@ -230,8 +230,8 @@ export default function ShapeCreator({ onBack }) {
                           y1={i * 20}
                           x2={400}
                           y2={i * 20}
-                          stroke={i % 5 === 0 ? "#64748b" : "#94a3b8"}
-                          strokeWidth={i % 5 === 0 ? "1" : "0.5"}
+                          stroke="#78716c"
+                          strokeWidth="0.5"
                         />
                       ))}
                     </g>
