@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -208,6 +207,38 @@ export default function ShapeCreator({ onBack }) {
                   className="border-2 border-slate-300 rounded-xl bg-orange-200 shadow-inner cursor-crosshair"
                   onClick={addPoint}
                 >
+                  {/* Quadrillage 20x20 pour faciliter le positionnement */}
+                  {!isPreviewMode && (
+                    <g className="pointer-events-none">
+                      {/* Lignes verticales */}
+                      {Array.from({ length: 21 }, (_, i) => (
+                        <line
+                          key={`v-${i}`}
+                          x1={i * 20}
+                          y1={0}
+                          x2={i * 20}
+                          y2={400}
+                          stroke="#94a3b8"
+                          strokeWidth={i % 5 === 0 ? "0.8" : "0.3"}
+                          strokeOpacity={i % 5 === 0 ? "0.6" : "0.4"}
+                        />
+                      ))}
+                      {/* Lignes horizontales */}
+                      {Array.from({ length: 21 }, (_, i) => (
+                        <line
+                          key={`h-${i}`}
+                          x1={0}
+                          y1={i * 20}
+                          x2={400}
+                          y2={i * 20}
+                          stroke="#94a3b8"
+                          strokeWidth={i % 5 === 0 ? "0.8" : "0.3"}
+                          strokeOpacity={i % 5 === 0 ? "0.6" : "0.4"}
+                        />
+                      ))}
+                    </g>
+                  )}
+
                   {/* Lignes de connexion */}
                   <AnimatePresence>
                     {showConnections && points.map((point, index) => 
