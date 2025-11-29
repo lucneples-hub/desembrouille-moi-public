@@ -980,6 +980,36 @@ export default function DesembrouilleMoi() {
                             height={CANVAS_SIZE}
                           />
 
+                          {/* Barre de progression */}
+                          {!isGameWon && (
+                            <div className="mt-3 px-2">
+                              <div className="relative w-full h-6 bg-slate-200 rounded-full overflow-hidden">
+                                {/* Barre de progression */}
+                                <motion.div 
+                                  className={`absolute left-0 top-0 h-full rounded-full ${
+                                    currentPrecision >= (playerDifficulty === 'facile' ? 96 : playerDifficulty === 'moyen' ? 97 : 98) 
+                                      ? 'bg-green-500' 
+                                      : 'bg-blue-500'
+                                  }`}
+                                  initial={{ width: 0 }}
+                                  animate={{ width: `${currentPrecision}%` }}
+                                  transition={{ duration: 0.2 }}
+                                />
+                                {/* Repère du seuil à atteindre */}
+                                <div 
+                                  className="absolute top-0 h-full w-1 bg-red-500 z-10"
+                                  style={{ left: `${playerDifficulty === 'facile' ? 96 : playerDifficulty === 'moyen' ? 97 : 98}%` }}
+                                />
+                                {/* Affichage des pourcentages */}
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                  <span className="text-sm font-bold text-white drop-shadow-md">
+                                    {currentPrecision}% / {playerDifficulty === 'facile' ? 96 : playerDifficulty === 'moyen' ? 97 : 98}%
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
                           <AnimatePresence>
                             {showEmailPrompt && (
                               <motion.div key="email-prompt" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>
