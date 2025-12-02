@@ -186,9 +186,15 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                 >
                   {difficulty}
                 </Button>
-                {userRole === 'admin' && (
-                  <div className="mt-2 flex items-center gap-2 justify-center">
-                     <Input
+              </div>
+            ))}
+          </div>
+          {userRole === 'admin' && (
+            <>
+              <div className="grid grid-cols-3 gap-x-4 gap-y-2 text-center mt-3">
+                {['facile', 'moyen', 'difficile'].map((difficulty) => (
+                  <div key={difficulty} className="flex items-center gap-2 justify-center">
+                    <Input
                       id={`tolerance-${difficulty}`}
                       type="number"
                       value={Math.round(tolerances[difficulty] * 100)}
@@ -198,14 +204,12 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                     />
                     <span>%</span>
                   </div>
-                )}
+                ))}
               </div>
-            ))}
-          </div>
-          {userRole === 'admin' && (
-            <p className="text-sm text-slate-500 mt-4 text-center transition-all duration-300">
-              Niveau sélectionné : <span className="font-bold capitalize">{playerDifficulty}</span> - {getDifficultyDescription(tolerances[playerDifficulty])}
-            </p>
+              <p className="text-sm text-slate-500 mt-4 text-center transition-all duration-300">
+                Niveau sélectionné : <span className="font-bold capitalize">{playerDifficulty}</span> - {getDifficultyDescription(tolerances[playerDifficulty])}
+              </p>
+            </>
           )}
         </CardContent>
       </Card>
