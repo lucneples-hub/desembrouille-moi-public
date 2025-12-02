@@ -1039,8 +1039,8 @@ export default function DesembrouilleMoi() {
                   <div className="flex justify-center items-center gap-3 mb-2 md:mb-4">
                     <span className="text-sm md:text-base font-bold text-slate-800 truncate max-w-[150px]">{currentShapeName || '-'}</span>
                     <Badge className={`${playerDifficulty === 'facile' ? 'bg-green-100 text-green-800' : playerDifficulty === 'moyen' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} text-xs`}>
-                      {playerDifficulty} ({playerDifficulty === 'facile' ? '96%' : playerDifficulty === 'moyen' ? '97%' : '98%'})
-                    </Badge>
+                          {playerDifficulty}
+                        </Badge>
                   </div>
 
                   <Card className="bg-white/90 backdrop-blur-sm shadow-xl border-0">
