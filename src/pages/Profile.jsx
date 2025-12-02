@@ -219,7 +219,7 @@ export default function Profile() {
             <p className="text-slate-600 mb-4">Vous devez être connecté pour voir votre profil</p>
             <div className="flex flex-col gap-3">
               <Button 
-                onClick={() => base44.auth.redirectToLogin()} 
+                onClick={() => base44.auth.redirectToLogin(window.location.href)} 
                 className="bg-teal-600 hover:bg-teal-700"
               >
                 Se connecter
