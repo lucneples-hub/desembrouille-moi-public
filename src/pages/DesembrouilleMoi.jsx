@@ -750,7 +750,10 @@ export default function DesembrouilleMoi() {
     }
 
     const pseudo = sharePseudo.trim() || 'Un ami';
-    const gameUrl = window.location.href;
+    // Utiliser l'URL publique de l'app, pas l'URL de développement
+    const gameUrl = window.location.origin.includes('modal.host') 
+      ? 'https://desembrouille-moi.base44.app' 
+      : window.location.origin;
     const message = `${pseudo} t'invite à jouer à Désembrouille-moi ! Essaie de battre ses records 🎮 ${gameUrl}`;
 
     // Détecter si c'est un email ou un téléphone
