@@ -186,25 +186,19 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                 >
                   {difficulty}
                 </Button>
-                <div className="mt-2">
-                  {userRole === 'admin' ? (
-                    <div className="flex items-center gap-2 justify-center">
-                       <Input
-                        id={`tolerance-${difficulty}`}
-                        type="number"
-                        value={Math.round(tolerances[difficulty] * 100)}
-                        onChange={(e) => handleToleranceChange(difficulty, e.target.value)}
-                        className="text-center w-20"
-                        disabled={isOffline}
-                      />
-                      <span>%</span>
-                    </div>
-                  ) : (
-                    <Badge variant="secondary" className="text-sm">
-                      {Math.round(tolerances[difficulty] * 100)}%
-                    </Badge>
-                  )}
-                </div>
+                {userRole === 'admin' && (
+                  <div className="mt-2 flex items-center gap-2 justify-center">
+                     <Input
+                      id={`tolerance-${difficulty}`}
+                      type="number"
+                      value={Math.round(tolerances[difficulty] * 100)}
+                      onChange={(e) => handleToleranceChange(difficulty, e.target.value)}
+                      className="text-center w-20"
+                      disabled={isOffline}
+                    />
+                    <span>%</span>
+                  </div>
+                )}
               </div>
             ))}
           </div>
