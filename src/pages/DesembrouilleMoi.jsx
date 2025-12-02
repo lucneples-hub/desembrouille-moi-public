@@ -14,7 +14,7 @@ import GameCanvas from '../components/game/GameCanvas';
 import GameTimer from '../components/game/GameTimer';
 import VictoryBanner from '../components/game/VictoryBanner';
 import ShapeCreator from '../components/game/ShapeCreator';
-import CommunityShapes from '../components/game/CommunityShapes.js';
+import CommunityShapes from '../components/game/CommunityShapes';
 import MobileOptimizations from '../components/game/MobileOptimizations';
 import { areShapesIsomorphic, calculateShapeSimilarity } from '../components/game/shapeUtils';
 
