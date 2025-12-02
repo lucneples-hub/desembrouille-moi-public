@@ -164,7 +164,11 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                 >
                   {difficulty}
                 </Button>
-                
+                {userRole === 'admin' && tolerances && (
+                  <div className="text-xs text-slate-500 mt-1">
+                    Tolérance: {Math.round(tolerances[difficulty] * 100)}%
+                  </div>
+                )}
               </div>
             ))}
           </div>
