@@ -761,23 +761,12 @@ export default function DesembrouilleMoi() {
     const isPhone = /^[\d\s\+\-\.]+$/.test(shareContact.replace(/\s/g, ''));
 
     if (isEmail) {
-      // Envoyer par email via l'intégration
-      setIsSendingShare(true);
-      try {
-        const result = await base44.integrations.Core.SendEmail({
-          to: shareContact.trim(),
-          subject: `${pseudo} t'invite à jouer à Désembrouille-moi !`,
-          body: `Salut !\n\n${pseudo} t'invite à jouer à Désembrouille-moi, un jeu de puzzle où tu dois reconstituer des dessins.\n\nEssaie de battre ses records ! 🎮\n\nClique ici pour jouer : ${gameUrl}\n\nBon jeu !`
-        });
-        console.log('Email envoyé:', result);
-        alert('Invitation envoyée par email !');
-        setShowShareModal(false);
-        setShareContact('');
-      } catch (error) {
-        console.error('Erreur envoi email:', error);
-        alert(`Erreur lors de l'envoi: ${error.message || 'Veuillez réessayer.'}`);
-      }
-      setIsSendingShare(false);
+      // Ouvrir le client email avec message pré-rempli
+      const subject = encodeURIComponent(`${pseudo} t'invite à jouer à Désembrouille-moi !`);
+      const body = encodeURIComponent(`Salut !\n\n${pseudo} t'invite à jouer à Désembrouille-moi, un jeu de puzzle où tu dois reconstituer des dessins.\n\nEssaie de battre ses records ! 🎮\n\nClique ici pour jouer : ${gameUrl}\n\nBon jeu !`);
+      window.open(`mailto:${shareContact.trim()}?subject=${subject}&body=${body}`, '_blank');
+      setShowShareModal(false);
+      setShareContact('');
     } else if (isPhone) {
       // Ouvrir l'app SMS
       const smsUrl = `sms:${shareContact.replace(/\s/g, '')}?body=${encodeURIComponent(message)}`;
