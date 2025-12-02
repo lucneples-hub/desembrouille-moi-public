@@ -203,7 +203,8 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
             ))}
           </div>
           <p className="text-sm text-slate-500 mt-4 text-center transition-all duration-300">
-            Niveau sélectionné : <span className="font-bold capitalize">{playerDifficulty}</span> - {getDifficultyDescription(tolerances[playerDifficulty])}
+            Niveau sélectionné : <span className="font-bold capitalize">{playerDifficulty}</span>
+            {userRole === 'admin' && ` - ${getDifficultyDescription(tolerances[playerDifficulty])}`}
           </p>
         </CardContent>
       </Card>
