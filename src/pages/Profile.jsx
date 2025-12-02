@@ -217,12 +217,20 @@ export default function Profile() {
         <Card>
           <CardContent className="pt-6 text-center">
             <p className="text-slate-600 mb-4">Vous devez être connecté pour voir votre profil</p>
-            <Link to={createPageUrl('DesembrouilleMoi')}>
-              <Button className="bg-teal-600 hover:bg-teal-700">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Retour au jeu
+            <div className="flex flex-col gap-3">
+              <Button 
+                onClick={() => base44.auth.redirectToLogin()} 
+                className="bg-teal-600 hover:bg-teal-700"
+              >
+                Se connecter
               </Button>
-            </Link>
+              <Link to={createPageUrl('DesembrouilleMoi')}>
+                <Button variant="outline" className="w-full">
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Retour au jeu
+                </Button>
+              </Link>
+            </div>
           </CardContent>
         </Card>
       </div>
