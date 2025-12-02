@@ -165,8 +165,25 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                   {difficulty}
                 </Button>
                 {userRole === 'admin' && tolerances && (
-                  <div className="text-xs text-slate-500 mt-1">
-                    Tolérance: {Math.round(tolerances[difficulty] * 100)}%
+                  <div className="text-xs text-slate-500 mt-1 flex items-center justify-center gap-1">
+                    <span>Tol:</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="50"
+                      value={Math.round(tolerances[difficulty] * 100)}
+                      onChange={(e) => {
+                        const newValue = parseInt(e.target.value) || 10;
+                        const clampedValue = Math.max(1, Math.min(50, newValue));
+                        onTolerancesChange({
+                          ...tolerances,
+                          [difficulty]: clampedValue / 100
+                        });
+                      }}
+                      className="w-12 text-center border rounded px-1 py-0.5 text-xs"
+                      disabled={isOffline}
+                    />
+                    <span>%</span>
                   </div>
                 )}
               </div>
