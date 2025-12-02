@@ -165,7 +165,7 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                   {difficulty}
                 </Button>
                 {userRole === 'admin' && tolerances && (
-                  <div className="text-xs text-slate-500 mt-1 flex items-center justify-center gap-1">
+                  <div className="text-xs text-green-600 mt-1 flex items-center justify-center gap-1">
                     <span>Tol:</span>
                     <input
                       type="number"
@@ -180,7 +180,7 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                           [difficulty]: clampedValue / 100
                         });
                       }}
-                      className="w-12 text-center border rounded px-1 py-0.5 text-xs"
+                      className="w-12 text-center border border-green-400 rounded px-1 py-0.5 text-xs text-green-600"
                       disabled={isOffline}
                     />
                     <span>%</span>
