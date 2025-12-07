@@ -298,34 +298,34 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   onClick={addPoint}
                 >
                   {/* Quadrillage 20x20 pour faciliter le positionnement */}
-                  {!isPreviewMode && (
-                    <g className="pointer-events-none">
-                      {/* Lignes verticales */}
-                      {Array.from({ length: 21 }, (_, i) => (
-                        <line
-                          key={`v-${i}`}
-                          x1={i * 20}
-                          y1={0}
-                          x2={i * 20}
-                          y2={400}
-                          stroke="#78716c"
-                          strokeWidth="0.5"
-                        />
-                      ))}
-                      {/* Lignes horizontales */}
-                      {Array.from({ length: 21 }, (_, i) => (
-                        <line
-                          key={`h-${i}`}
-                          x1={0}
-                          y1={i * 20}
-                          x2={400}
-                          y2={i * 20}
-                          stroke="#78716c"
-                          strokeWidth="0.5"
-                        />
-                      ))}
-                    </g>
-                  )}
+                  <g className="pointer-events-none">
+                    {/* Lignes verticales */}
+                    {Array.from({ length: 21 }, (_, i) => (
+                      <line
+                        key={`v-${i}`}
+                        x1={i * 20}
+                        y1={0}
+                        x2={i * 20}
+                        y2={400}
+                        stroke="#78716c"
+                        strokeWidth="0.5"
+                        opacity={isPreviewMode ? "0.3" : "1"}
+                      />
+                    ))}
+                    {/* Lignes horizontales */}
+                    {Array.from({ length: 21 }, (_, i) => (
+                      <line
+                        key={`h-${i}`}
+                        x1={0}
+                        y1={i * 20}
+                        x2={400}
+                        y2={i * 20}
+                        stroke="#78716c"
+                        strokeWidth="0.5"
+                        opacity={isPreviewMode ? "0.3" : "1"}
+                      />
+                    ))}
+                  </g>
 
                   {/* Lignes de connexion */}
                   <AnimatePresence>
