@@ -307,9 +307,9 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                         y1={0}
                         x2={i * 20}
                         y2={400}
-                        stroke="#78716c"
-                        strokeWidth="0.5"
-                        opacity={isPreviewMode ? "0.3" : "1"}
+                        stroke="#92400e"
+                        strokeWidth="1"
+                        opacity={isPreviewMode ? "0.3" : "0.6"}
                       />
                     ))}
                     {/* Lignes horizontales */}
@@ -320,9 +320,9 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                         y1={i * 20}
                         x2={400}
                         y2={i * 20}
-                        stroke="#78716c"
-                        strokeWidth="0.5"
-                        opacity={isPreviewMode ? "0.3" : "1"}
+                        stroke="#92400e"
+                        strokeWidth="1"
+                        opacity={isPreviewMode ? "0.3" : "0.6"}
                       />
                     ))}
                   </g>
