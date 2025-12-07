@@ -628,6 +628,7 @@ export default function DesembrouilleMoi() {
         // Only attempt to fetch existing scores if not in offline mode
         let bestScore = null;
         let isNewRecord = false;
+        let previousHolder = null;
         if (!isOfflineMode) {
           try {
             const existingScores = await base44.entities.GameScore.filter({ 
@@ -636,11 +637,14 @@ export default function DesembrouilleMoi() {
             });
             // Filtrer les scores pour ne garder que ceux sous 60s
             const validScores = existingScores.filter(score => score.time <= 60);
-            bestScore = validScores.sort((a, b) => a.time - b.times)[0];
+            bestScore = validScores.sort((a, b) => a.time - b.time)[0];
             setBestTimeForShape(bestScore ? bestScore.time : null);
 
             // Vérifier si c'est un nouveau record
             isNewRecord = !bestScore || time < bestScore.time;
+            if (isNewRecord && bestScore) {
+              previousHolder = bestScore.player_name && bestScore.player_name !== 'anonyme' ? bestScore.player_name : null;
+            }
           } catch (error) {
             // Gestion silencieuse
             setBestTimeForShape(null);
@@ -653,7 +657,8 @@ export default function DesembrouilleMoi() {
             moves: moves + 1,
             time: time,
             difficulty: playerDifficulty,
-            shape_type: currentShapeName
+            shape_type: currentShapeName,
+            previousRecordHolder: previousHolder
           });
           setShowSignaturePrompt(true);
         } else {
@@ -1246,6 +1251,7 @@ export default function DesembrouilleMoi() {
                                     difficulty={playerDifficulty}
                                     precision={frozenPrecision}
                                     shapeName={currentShapeName}
+                                    previousRecordHolder={pendingScoreData?.previousRecordHolder}
                                     onGoToCommunity={() => {
                                       setIsGameWon(false);
                                       goToCommunity();

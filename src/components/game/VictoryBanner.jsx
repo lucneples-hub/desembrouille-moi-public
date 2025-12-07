@@ -6,7 +6,7 @@ import { Trophy, Users, Award, Target, Star, Share2, Clock } from 'lucide-react'
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 
-export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName }) {
+export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName, previousRecordHolder }) {
   const [allBestTimes, setAllBestTimes] = useState({ facile: null, moyen: null, difficile: null });
   const [loadingScores, setLoadingScores] = useState(true);
 
@@ -157,7 +157,11 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
                 Nouveau record !
               </div>
               <p className="text-sm text-green-600">
-                Meilleur temps en <Badge className={`${difficultyColors[difficulty]} ml-1`}>{difficulty}</Badge> pour ce dessin !
+                {previousRecordHolder ? (
+                  <>Tu es plus fort que <span className="font-bold">{previousRecordHolder}</span> !</>
+                ) : (
+                  <>Meilleur temps en <Badge className={`${difficultyColors[difficulty]} ml-1`}>{difficulty}</Badge> pour ce dessin !</>
+                )}
               </p>
             </div>
           ) : (
