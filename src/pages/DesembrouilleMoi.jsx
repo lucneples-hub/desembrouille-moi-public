@@ -900,7 +900,6 @@ export default function DesembrouilleMoi() {
                 onClick={() => setViewMode('creator')}
                 size="sm"
                 className={`text-xs md:text-sm px-3 md:px-4 ${viewMode === 'creator' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'border-teal-600 text-teal-700 hover:bg-teal-50'}`}
-                disabled={isOfflineMode} // Disable creator in offline mode
               >
                 Créer
               </Button>
