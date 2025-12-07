@@ -164,29 +164,25 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                 >
                   {difficulty}
                 </Button>
-                {tolerances && (
-                  <div className={`text-xs mt-1 flex items-center justify-center gap-1 ${userRole === 'admin' ? 'text-green-600' : 'text-white'}`}>
+                {tolerances && userRole === 'admin' && (
+                  <div className="text-xs mt-1 flex items-center justify-center gap-1 text-green-600">
                     <span>Tol:</span>
-                    {userRole === 'admin' ? (
-                      <input
-                        type="number"
-                        min="1"
-                        max="50"
-                        value={Math.round(tolerances[difficulty] * 100)}
-                        onChange={(e) => {
-                          const newValue = parseInt(e.target.value) || 10;
-                          const clampedValue = Math.max(1, Math.min(50, newValue));
-                          onTolerancesChange({
-                            ...tolerances,
-                            [difficulty]: clampedValue / 100
-                          });
-                        }}
-                        className="w-12 text-center border border-green-400 rounded px-1 py-0.5 text-xs text-green-600"
-                        disabled={isOffline}
-                      />
-                    ) : (
-                      <span>{Math.round(tolerances[difficulty] * 100)}</span>
-                    )}
+                    <input
+                      type="number"
+                      min="1"
+                      max="50"
+                      value={Math.round(tolerances[difficulty] * 100)}
+                      onChange={(e) => {
+                        const newValue = parseInt(e.target.value) || 10;
+                        const clampedValue = Math.max(1, Math.min(50, newValue));
+                        onTolerancesChange({
+                          ...tolerances,
+                          [difficulty]: clampedValue / 100
+                        });
+                      }}
+                      className="w-12 text-center border border-green-400 rounded px-1 py-0.5 text-xs text-green-600"
+                      disabled={isOffline}
+                    />
                     <span>%</span>
                   </div>
                 )}
@@ -196,13 +192,7 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent>
-          <div className="flex-1">
-            <Input placeholder="Rechercher par nom ou créateur..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-          </div>
-        </CardContent>
-      </Card>
+
 
       <div className="grid grid-cols-2 gap-4">
         <AnimatePresence>
