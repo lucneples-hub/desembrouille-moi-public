@@ -253,7 +253,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <h2 className="text-2xl font-bold text-slate-800">Mode Création</h2>
-        <p className="text-slate-600">Créez vos propres dessins à faire deviner</p>
+        <p className="text-slate-600">Créez vos propres dessins</p>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
