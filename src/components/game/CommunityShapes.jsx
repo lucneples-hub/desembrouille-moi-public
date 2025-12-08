@@ -28,8 +28,18 @@ export default function CommunityShapes({ onShapeSelect, thresholds, onThreshold
       );
     }
     
+    // Trier les dessins : ceux correspondant à la difficulté sélectionnée en premier
+    filtered = filtered.sort((a, b) => {
+      const aDiffMatch = a.suggested_difficulty === playerDifficulty;
+      const bDiffMatch = b.suggested_difficulty === playerDifficulty;
+      
+      if (aDiffMatch && !bDiffMatch) return -1;
+      if (!aDiffMatch && bDiffMatch) return 1;
+      return 0;
+    });
+    
     setFilteredShapes(filtered);
-  }, [shapes, searchTerm]);
+  }, [shapes, searchTerm, playerDifficulty]);
 
   useEffect(() => {
     loadInitialData();
