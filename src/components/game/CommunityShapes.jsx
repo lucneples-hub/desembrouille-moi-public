@@ -9,7 +9,7 @@ import ShapeLeaderboard from './ShapeLeaderboard';
 import ShapeComments from './ShapeComments';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function CommunityShapes({ onShapeSelect, tolerances, onTolerancesChange, loadBestScores, fallbackShapes, isOffline }) {
+export default function CommunityShapes({ onShapeSelect, thresholds, onThresholdsChange, loadBestScores, fallbackShapes, isOffline }) {
   const [shapes, setShapes] = useState([]);
   const [filteredShapes, setFilteredShapes] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -164,23 +164,23 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                 >
                   {difficulty}
                 </Button>
-{tolerances && userRole && userRole === 'admin' && (
-                  <div className="text-xs mt-1 flex items-center justify-center gap-1 text-green-600">
-                    <span>Tol:</span>
+{thresholds && userRole && userRole === 'admin' && (
+                  <div className="text-xs mt-1 flex items-center justify-center gap-1 text-blue-600">
+                    <span>Seuil:</span>
                     <input
                       type="number"
-                      min="1"
-                      max="50"
-                      value={Math.round(tolerances[difficulty] * 100)}
+                      min="90"
+                      max="99"
+                      value={thresholds[difficulty]}
                       onChange={(e) => {
-                        const newValue = parseInt(e.target.value) || 10;
-                        const clampedValue = Math.max(1, Math.min(50, newValue));
-                        onTolerancesChange({
-                          ...tolerances,
-                          [difficulty]: clampedValue / 100
+                        const newValue = parseInt(e.target.value) || 96;
+                        const clampedValue = Math.max(90, Math.min(99, newValue));
+                        onThresholdsChange({
+                          ...thresholds,
+                          [difficulty]: clampedValue
                         });
                       }}
-                      className="w-12 text-center border border-green-400 rounded px-1 py-0.5 text-xs text-green-600"
+                      className="w-12 text-center border border-blue-400 rounded px-1 py-0.5 text-xs text-blue-600"
                       disabled={isOffline}
                     />
                     <span>%</span>

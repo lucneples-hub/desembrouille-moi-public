@@ -89,6 +89,9 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
     difficile: 98
   };
 
+  // Note: Ces seuils sont maintenant configurables par l'admin
+  // mais nous gardons ces valeurs par défaut pour l'affichage
+
   const getPrecisionColor = () => {
     if (precision >= 99) return "text-green-600";
     if (precision >= 98) return "text-blue-600";

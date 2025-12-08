@@ -352,11 +352,11 @@ const FALLBACK_SHAPES = [
 // Define a constant for the canvas size to ensure it's square for both game and creation
 const CANVAS_SIZE = 400;
 
-// Default tolerance values for each difficulty level
-const DEFAULT_TOLERANCES = {
-  facile: 0.15,
-  moyen: 0.10,
-  difficile: 0.07,
+// Default threshold values for each difficulty level (victory precision required)
+const DEFAULT_THRESHOLDS = {
+  facile: 96,
+  moyen: 97,
+  difficile: 98,
 };
 
 export default function DesembrouilleMoi() {
@@ -376,8 +376,7 @@ export default function DesembrouilleMoi() {
   const [isGameWon, setIsGameWon] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [playerDifficulty, setPlayerDifficulty] = useState('facile');
-  const [gameTolerance, setGameTolerance] = useState(DEFAULT_TOLERANCES.facile); // Start with 'facile' tolerance
-  const [tolerances, setTolerances] = useState(DEFAULT_TOLERANCES); // State to hold current tolerance settings
+  const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS); // State to hold current threshold settings
   const [configId, setConfigId] = useState(null); // Pour stocker l'ID de la configuration
   const [isOfflineMode, setIsOfflineMode] = useState(false); // État pour le mode de secours
   const [currentPrecision, setCurrentPrecision] = useState(0);
@@ -425,35 +424,35 @@ export default function DesembrouilleMoi() {
 
   const loadTolerances = async () => {
     try {
-      const config = await base44.entities.GameConfig.filter({ key: 'tolerances' });
+      const config = await base44.entities.GameConfig.filter({ key: 'thresholds' });
       if (config.length > 0) {
-        setTolerances(config[0].value);
+        setThresholds(config[0].value);
         setConfigId(config[0].id);
       } else {
         // Si aucune config n'existe, on la crée avec les valeurs par défaut
         const newConfig = await base44.entities.GameConfig.create({
-          key: 'tolerances',
-          value: DEFAULT_TOLERANCES,
+          key: 'thresholds',
+          value: DEFAULT_THRESHOLDS,
         });
-        setTolerances(DEFAULT_TOLERANCES);
+        setThresholds(DEFAULT_THRESHOLDS);
         setConfigId(newConfig.id);
       }
     } catch (error) {
       // Passage en mode dégradé sans message d'erreur visible
       setIsOfflineMode(true);
-      setTolerances(DEFAULT_TOLERANCES);
+      setThresholds(DEFAULT_THRESHOLDS);
     }
   };
 
   // Cette fonction sera passée à CommunityShapes pour sauvegarder les modifications
-  const handleTolerancesChange = async (newTolerances) => {
+  const handleThresholdsChange = async (newThresholds) => {
     if (isOfflineMode) {
       return;
     }
-    setTolerances(newTolerances); // Met à jour l'UI immédiatement
+    setThresholds(newThresholds); // Met à jour l'UI immédiatement
     if (configId) {
       try {
-        await base44.entities.GameConfig.update(configId, { value: newTolerances });
+        await base44.entities.GameConfig.update(configId, { value: newThresholds });
       } catch (error) {
         // Gestion silencieuse - la mise à jour a échoué
       }
@@ -501,11 +500,7 @@ export default function DesembrouilleMoi() {
 
     setPlayerDifficulty(gameDifficulty);
     setBestTimeForShape(null);
-
-    // Set tolerance based on current difficulty and custom values from the tolerances state
-    const toleranceValue = tolerances[gameDifficulty];
-    setGameTolerance(toleranceValue);
-    setTargetPrecision(Math.round((1 - toleranceValue) * 100)); // Gardé pour l'affichage si besoin, mais la logique change
+    setTargetPrecision(thresholds[gameDifficulty]); // Seuil requis pour gagner
 
     const original = shape.points;
     const shapeNameForScore = shape.name || 'custom';
@@ -563,18 +558,11 @@ export default function DesembrouilleMoi() {
     const precision = calculateShapeSimilarity(originalPoints, currentPoints);
     const precisionPercent = precision * 100;
     
-    // Seuils de victoire par difficulté
-    const thresholds = {
-      facile: 96,
-      moyen: 97,
-      difficile: 98
-    };
-    
     const requiredPrecision = thresholds[playerDifficulty] || 96;
     
     // IMPORTANT: Ne valider QUE si on atteint strictement le seuil requis
     return precisionPercent >= requiredPrecision;
-  }, [originalPoints, playerDifficulty]);
+  }, [originalPoints, playerDifficulty, thresholds]);
 
   const handlePointMove = (index, newPosition) => {
     if (isGameWon || isReviewing) return; // Prevent moves if game is won or reviewing
@@ -589,13 +577,6 @@ export default function DesembrouilleMoi() {
     const newPrecision = calculateShapeSimilarity(originalPoints, newPoints);
     const precisionPercent = newPrecision * 100;
     const precisionRounded = Math.round(precisionPercent);
-    
-    // Seuils de victoire par difficulté
-    const thresholds = {
-      facile: 96,
-      moyen: 97,
-      difficile: 98
-    };
     
     const requiredPrecision = thresholds[playerDifficulty] || 96;
     
@@ -1027,8 +1008,8 @@ export default function DesembrouilleMoi() {
               <motion.div key="community" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
                 <CommunityShapes
                   onShapeSelect={handleCustomShapeSelect}
-                  tolerances={tolerances}
-                  onTolerancesChange={handleTolerancesChange}
+                  thresholds={thresholds}
+                  onThresholdsChange={handleThresholdsChange}
                   loadBestScores={loadBestScores} // Pass loadBestScores to allow CommunityShapes to refresh scores
                   fallbackShapes={FALLBACK_SHAPES} // Passe les dessins de secours
                   isOffline={isOfflineMode} // Informe le composant de l'état
@@ -1129,7 +1110,7 @@ export default function DesembrouilleMoi() {
                                 {/* Barre de progression */}
                                 <motion.div 
                                   className={`absolute left-0 top-0 h-full rounded-full ${
-                                    currentPrecision >= (playerDifficulty === 'facile' ? 96 : playerDifficulty === 'moyen' ? 97 : 98) 
+                                    currentPrecision >= thresholds[playerDifficulty]
                                       ? 'bg-green-500' 
                                       : 'bg-blue-500'
                                   }`}
@@ -1140,12 +1121,12 @@ export default function DesembrouilleMoi() {
                                 {/* Repère du seuil à atteindre */}
                                 <div 
                                   className="absolute top-0 h-full w-1 bg-red-500 z-10"
-                                  style={{ left: `${playerDifficulty === 'facile' ? 96 : playerDifficulty === 'moyen' ? 97 : 98}%` }}
+                                  style={{ left: `${thresholds[playerDifficulty]}%` }}
                                 />
                                 {/* Affichage des pourcentages */}
                                 <div className="absolute inset-0 flex items-center justify-center">
                                   <span className="text-sm font-bold text-white drop-shadow-md">
-                                    {currentPrecision}% / {playerDifficulty === 'facile' ? 96 : playerDifficulty === 'moyen' ? 97 : 98}%
+                                    {currentPrecision}% / {thresholds[playerDifficulty]}%
                                   </span>
                                 </div>
                               </div>
