@@ -23,7 +23,7 @@ export default function CommunityShapes({ onShapeSelect, thresholds, onThreshold
   }, [isOffline]);
 
   useEffect(() => {
-    let filtered = shapes;
+    let filtered = [...shapes]; // Créer une copie pour ne pas modifier le tableau original
 
     if (searchTerm) {
       filtered = filtered.filter(shape =>
@@ -33,7 +33,7 @@ export default function CommunityShapes({ onShapeSelect, thresholds, onThreshold
     }
     
     // Trier les dessins : ceux correspondant à la difficulté sélectionnée en premier
-    filtered = filtered.sort((a, b) => {
+    filtered.sort((a, b) => {
       const aDiffMatch = a.suggested_difficulty === playerDifficulty;
       const bDiffMatch = b.suggested_difficulty === playerDifficulty;
       
