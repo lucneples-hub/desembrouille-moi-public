@@ -164,7 +164,7 @@ export default function CommunityShapes({ onShapeSelect, tolerances, onTolerance
                 >
                   {difficulty}
                 </Button>
-                {tolerances && userRole === 'admin' && (
+{tolerances && userRole && userRole === 'admin' && (
                   <div className="text-xs mt-1 flex items-center justify-center gap-1 text-green-600">
                     <span>Tol:</span>
                     <input
