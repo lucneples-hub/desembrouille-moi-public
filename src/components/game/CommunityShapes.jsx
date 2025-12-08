@@ -18,7 +18,11 @@ export default function CommunityShapes({ onShapeSelect, thresholds, onThreshold
   const [loading, setLoading] = useState(true);
   const [userRole, setUserRole] = useState(null);
 
-  const filterShapes = useCallback(() => {
+  useEffect(() => {
+    loadInitialData();
+  }, [isOffline]);
+
+  useEffect(() => {
     let filtered = shapes;
 
     if (searchTerm) {
@@ -40,14 +44,6 @@ export default function CommunityShapes({ onShapeSelect, thresholds, onThreshold
     
     setFilteredShapes(filtered);
   }, [shapes, searchTerm, playerDifficulty]);
-
-  useEffect(() => {
-    loadInitialData();
-  }, [isOffline]);
-
-  useEffect(() => {
-    filterShapes();
-  }, [filterShapes]);
 
   const loadInitialData = async () => {
     setLoading(true);
