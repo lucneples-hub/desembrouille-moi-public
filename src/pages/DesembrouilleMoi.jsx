@@ -405,13 +405,11 @@ export default function DesembrouilleMoi() {
 
   useEffect(() => {
     // On ne charge les scores que si on n'est pas en mode hors-ligne
-    if (!isOfflineMode && currentUser) {
+    if (!isOfflineMode) {
       loadBestScores();
     }
-    if (currentUser) {
-      loadTolerances();
-    }
-  }, [isOfflineMode, currentUser]);
+    loadTolerances();
+  }, [isOfflineMode]);
 
   const checkAuth = async () => {
     try {
@@ -419,8 +417,9 @@ export default function DesembrouilleMoi() {
       setCurrentUser(user);
       setIsLoadingUser(false);
     } catch (error) {
-      // Rediriger vers la page de login si pas connecté
-      base44.auth.redirectToLogin();
+      // Permettre l'accès en mode invité
+      setCurrentUser(null);
+      setIsLoadingUser(false);
     }
   };
 
