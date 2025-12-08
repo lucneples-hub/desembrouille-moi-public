@@ -223,12 +223,19 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     
     setIsSaving(true);
     try {
-      const user = await base44.auth.me();
+      let creatorName = 'Joueur';
+      try {
+        const user = await base44.auth.me();
+        creatorName = user.full_name || user.email;
+      } catch (error) {
+        // Utilisateur non connecté, utiliser le nom par défaut
+      }
+      
       await base44.entities.CustomShape.create({
         name: shapeName.trim(),
         points: points,
         difficulty: difficulty,
-        creator_name: user.full_name || user.email,
+        creator_name: creatorName,
         is_approved: true,
         plays_count: 0
       });
@@ -238,6 +245,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
       setShapeName('');
       setSelectedPoint(null);
       setConnectingMode(false);
+      setHistory([]);
       
       alert('Votre dessin a été sauvegardé ! Il est maintenant disponible pour tous les joueurs.');
     } catch (error) {
