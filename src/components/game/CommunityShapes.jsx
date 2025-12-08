@@ -235,7 +235,7 @@ export default function CommunityShapes({ onShapeSelect, thresholds, onThreshold
                 <div className="p-2 border-t bg-slate-50 flex justify-center items-center gap-2">
                    <Button size="sm" onClick={() => handlePlayShape(shape)} className="flex-1 bg-blue-600 hover:bg-blue-700">
                      <Play className="w-4 h-4 mr-1" />
-                     Jouer
+                     {userRole === 'admin' ? 'Jouer' : `Jouer - ${shape.suggested_difficulty ? shape.suggested_difficulty.charAt(0).toUpperCase() + shape.suggested_difficulty.slice(1) : 'Moyen'}`}
                    </Button>
                    <Button size="sm" variant="outline" onClick={() => setPreviewShape(shape)} className="h-8 w-8 p-0">
                      <Eye className="w-4 h-4" />
