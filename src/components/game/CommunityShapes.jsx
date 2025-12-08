@@ -200,10 +200,10 @@ export default function CommunityShapes({ onShapeSelect, thresholds, onThreshold
 
 
 
-      <div className="grid grid-cols-2 gap-4">
-        <AnimatePresence mode="popLayout">
+      <div className="grid grid-cols-2 gap-4" key={playerDifficulty}>
+        <AnimatePresence>
           {userRole && filteredShapes.map((shape) => (
-            <motion.div key={`${shape.id}-${playerDifficulty}`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} layout>
+            <motion.div key={shape.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} layout>
               <Card className="overflow-hidden hover:shadow-lg transition-all duration-200 flex flex-col h-full">
                 <CardContent className="p-3 flex flex-col items-center text-center flex-1">
                   <div className="mb-2">{renderShapePreview(shape, 80)}</div>
