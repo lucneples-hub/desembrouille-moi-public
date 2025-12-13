@@ -179,8 +179,8 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
                   isPreview ? "#1d4ed8" : "#3b82f6"
                 }
                 strokeWidth="4"
-                // Add back event handlers and cursor classes to the visible circle
                 className={!isPreview && !isLocked ? "cursor-grab active:cursor-grabbing" : ""}
+                style={{ cursor: !isPreview && !isLocked ? (dragState.draggedIndex === index ? 'grabbing' : 'grab') : 'default' }}
                 onMouseDown={(e) => handleMouseDown(e, index)}
                 onTouchStart={(e) => handleMouseDown(e, index)}
                 initial={{ scale: 0 }}
@@ -189,11 +189,11 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
                   duration: 0.3, 
                   delay: index * 0.1,
                   type: "spring",
-                  stiffness: 200
+                  stiffness: 200,
+                  damping: 20
                 }}
-                // whileHover and whileTap still provide visual feedback on the actual visible circle
-                whileHover={{}}
-                whileTap={{}}
+                whileHover={!isPreview && !isLocked ? { scale: 1.1 } : {}}
+                whileTap={!isPreview && !isLocked ? { scale: 0.95 } : {}}
               />
             </motion.g>
           )})}
