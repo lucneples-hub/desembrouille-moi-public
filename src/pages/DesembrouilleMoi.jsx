@@ -1070,28 +1070,39 @@ export default function DesembrouilleMoi() {
                           )}
 
                           {!isGameWon && (
-                            <div className="flex justify-center items-center gap-4 my-2">
-                               <Button
-                                variant="outline"
-                                size="sm"
+                            <div className="flex justify-center items-center gap-6 my-2 text-sm font-medium text-slate-700">
+                               <button
                                 onClick={resetLevel}
-                                className="hover:bg-red-50 hover:border-red-200 hover:text-red-600"
+                                className="hover:text-red-600 transition-colors"
                               >
-                                <RotateCcw className="w-4 h-4 mr-2" />
                                 Recommencer
-                              </Button>
-                               <Button
-                                variant="outline"
-                                size="sm"
+                              </button>
+                               <button
                                 onClick={handleReview}
+                                className="hover:text-blue-600 transition-colors"
                               >
-                                <Eye className="w-4 h-4 mr-2" />
                                 Revoir
-                              </Button>
+                              </button>
                             </div>
                            )}
 
-                          <div className="w-full max-w-[400px] mx-auto">
+                          <div className="w-full max-w-[400px] mx-auto relative">
+                            {!isGameWon && (
+                              <>
+                                <button
+                                  onClick={resetLevel}
+                                  className="absolute top-2 left-2 z-10 bg-white/90 hover:bg-red-50 border border-slate-300 rounded-full p-2 shadow-md transition-all hover:border-red-300"
+                                >
+                                  <RotateCcw className="w-5 h-5 text-slate-700 hover:text-red-600" />
+                                </button>
+                                <button
+                                  onClick={handleReview}
+                                  className="absolute top-2 right-2 z-10 bg-white/90 hover:bg-blue-50 border border-slate-300 rounded-full p-2 shadow-md transition-all hover:border-blue-300"
+                                >
+                                  <Eye className="w-5 h-5 text-slate-700 hover:text-blue-600" />
+                                </button>
+                              </>
+                            )}
                             <GameCanvas
                               points={isReviewing ? originalPoints : (isGameWon ? frozenPoints : playerPoints)}
                               isPreview={isReviewing}
