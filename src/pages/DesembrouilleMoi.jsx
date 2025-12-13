@@ -783,17 +783,19 @@ export default function DesembrouilleMoi() {
     setShowSignaturePrompt(false); // Hide prompt if visible
     setPendingScoreData(null); // Clear pending score data
 
-    // La logique des numéros visibles est supprimée
+    // Générer un nouveau mélange à chaque recommencement
+    const newScrambled = scramblePoints(originalPoints);
+    setScrambledPoints(newScrambled);
 
     const countdown = setInterval(() => {
       setPreviewTimer(prev => {
         if (prev <= 1) {
           clearInterval(countdown);
-          setPlayerPoints([...scrambledPoints]);
+          setPlayerPoints([...newScrambled]);
           setMoves(0);
           setGameState('playing');
           setStartTime(Date.now());
-          setCurrentPrecision(Math.round(calculateShapeSimilarity(originalPoints, scrambledPoints) * 100)); // Reset precision
+          setCurrentPrecision(Math.round(calculateShapeSimilarity(originalPoints, newScrambled) * 100)); // Reset precision
           return 0;
         }
         return prev - 1;
