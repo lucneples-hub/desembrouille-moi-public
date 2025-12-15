@@ -1372,35 +1372,6 @@ export default function DesembrouilleMoi() {
                     </AnimatePresence>
                   </CardContent>
                 </Card>
-
-                {bestScores.length > 0 && viewMode === 'game' && !isGameWon && !isOfflineMode && (
-                  <Card className="mt-4 md:mt-6 bg-white/80 backdrop-blur-sm">
-                    <CardHeader className="pb-2 md:pb-4"><CardTitle className="flex items-center gap-2 text-base md:text-lg"><Trophy className="w-4 h-4 md:w-5 md:h-5 text-yellow-600" />Derniers Scores</CardTitle></CardHeader>
-                    <CardContent className="pt-0">
-                      <div className="grid gap-2">
-                        {bestScores.slice(0, 3).map((score, index) => (
-                          <div key={score.id} className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
-                            <div className="flex items-center gap-2 md:gap-3">
-                              <Badge variant="outline" className="text-xs">#{index + 1}</Badge>
-                              <div className="flex flex-col">
-                                <span className="text-xs md:text-sm font-medium line-clamp-1">{score.shape_type || 'Dessin perso'}</span>
-                                {score.player_name && score.player_name !== 'anonyme' && (
-                                  <span className="text-xs text-slate-500">{score.player_name}</span>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2 md:gap-3 text-xs text-slate-600">
-                              <Badge className={`${score.difficulty === 'facile' ? 'bg-green-100 text-green-800' : score.difficulty === 'moyen' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} text-xs`}>
-                                {score.difficulty}
-                              </Badge>
-                              <span className="font-bold">{score.time}s</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
               </motion.div>
             )}
           </AnimatePresence>
