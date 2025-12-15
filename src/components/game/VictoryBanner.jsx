@@ -142,11 +142,19 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
             )}
 
             {isRotationChallenge && (
-            <div className="p-3 bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-400 rounded-lg text-center">
-              <div className="text-lg font-bold text-orange-800 mb-1">
-                🏆 Défi Rotation {rotationDirection === 'right' ? '90° Droite' : '90° Gauche'} réussi !
+            <div className="p-4 bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-400 rounded-lg">
+              <div className="text-center mb-3">
+                <div className="text-lg font-bold text-orange-800 mb-1">
+                  🏆 Défi Rotation {rotationDirection === 'right' ? '90° Droite' : '90° Gauche'} réussi !
+                </div>
+                <div className="text-sm text-orange-700">Tu es un vrai champion ! Maintenant essaie l'autre rotation...</div>
               </div>
-              <div className="text-sm text-orange-700">Tu es un vrai champion !</div>
+              <Button
+                onClick={() => onRotationChallenge(rotationDirection === 'right' ? 'left' : 'right')}
+                className="w-full bg-orange-600 hover:bg-orange-700"
+              >
+                🔄 Tourné 90° à {rotationDirection === 'right' ? 'gauche' : 'droite'}
+              </Button>
             </div>
             )}
 
