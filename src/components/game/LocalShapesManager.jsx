@@ -152,6 +152,7 @@ export default function LocalShapesManager({
             name: shape.name,
             points: shape.points,
             difficulty: shape.difficulty || 'moyen',
+            suggested_difficulty: shape.difficulty || 'moyen',
             creator_name: user.full_name || user.email,
             is_approved: true,
             plays_count: 0
