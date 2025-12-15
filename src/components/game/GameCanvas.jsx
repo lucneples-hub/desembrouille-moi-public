@@ -60,24 +60,31 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
 
   const handleMouseMove = useCallback((e) => {
     if (!dragState.isDragging || dragState.draggedIndex === null) return;
-    
+
     e.preventDefault();
-    
+
     const mousePos = getMousePosition(e);
     if (!mousePos) return;
-    
+
     const newX = mousePos.x - dragState.offset.x;
     const newY = mousePos.y - dragState.offset.y;
-    
+
     const constrainedX = Math.max(15, Math.min(385, newX));
     const constrainedY = Math.max(15, Math.min(385, newY));
-    
+
+    // Ne mettre à jour que si la position a vraiment changé
+    if (dragState.currentPos && 
+        Math.abs(constrainedX - dragState.currentPos.x) < 0.5 && 
+        Math.abs(constrainedY - dragState.currentPos.y) < 0.5) {
+      return;
+    }
+
     // Met à jour uniquement la position visuelle locale, pas les vrais points
     setDragState(prev => ({
       ...prev,
       currentPos: { x: constrainedX, y: constrainedY }
     }));
-  }, [dragState.isDragging, dragState.draggedIndex, dragState.offset]);
+  }, [dragState.isDragging, dragState.draggedIndex, dragState.offset, dragState.currentPos]);
 
   const handleMouseUp = useCallback(() => {
     // Appliquer le mouvement seulement au relâchement
