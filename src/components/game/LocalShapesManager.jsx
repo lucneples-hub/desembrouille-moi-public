@@ -148,17 +148,19 @@ export default function LocalShapesManager({
       
       for (const shape of localShapes) {
         try {
+          const difficultyValue = shape.difficulty || 'moyen';
           await base44.entities.CustomShape.create({
             name: shape.name,
             points: shape.points,
-            difficulty: shape.difficulty || 'moyen',
-            suggested_difficulty: shape.difficulty || 'moyen',
+            difficulty: difficultyValue,
+            suggested_difficulty: difficultyValue,
             creator_name: user.full_name || user.email,
             is_approved: true,
             plays_count: 0
           });
           successCount++;
         } catch (err) {
+          console.error('Erreur sync:', err);
           errorCount++;
         }
       }
