@@ -848,6 +848,9 @@ export default function DesembrouilleMoi() {
     const newScrambled = scramblePoints(originalPoints);
     setScrambledPoints(newScrambled);
 
+    // Calculer la cible tournée pour le calcul de précision
+    const rotatedTarget = rotatePoints90(originalPoints, direction);
+
     const countdown = setInterval(() => {
       setPreviewTimer(prev => {
         if (prev <= 1) {
@@ -856,8 +859,7 @@ export default function DesembrouilleMoi() {
           setMoves(0);
           setGameState('playing');
           setStartTime(Date.now());
-          const targetPoints = rotatePoints90(originalPoints, direction);
-          setCurrentPrecision(Math.round(calculateShapeSimilarity(targetPoints, newScrambled) * 100));
+          setCurrentPrecision(Math.round(calculateShapeSimilarity(rotatedTarget, newScrambled) * 100));
           return 0;
         }
         return prev - 1;
