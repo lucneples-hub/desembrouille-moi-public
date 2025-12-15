@@ -138,7 +138,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   };
 
   const addPoint = useCallback((e) => {
-    if (isPreviewMode || connectingMode) return;
+    if (isPreviewMode || connectingMode || points.length >= 25) return;
     
     const svg = svgRef.current;
     const rect = svg.getBoundingClientRect();
@@ -509,7 +509,9 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   <p className="text-sm text-slate-500">
                     {connectingMode 
                       ? "Cliquez sur deux points pour les connecter" 
-                      : "Cliquez pour ajouter des points"}
+                      : points.length >= 25
+                        ? "Maximum 25 points atteint"
+                        : `Cliquez pour ajouter des points (${points.length}/25)`}
                   </p>
                 </div>
               )}
