@@ -915,6 +915,16 @@ export default function DesembrouilleMoi() {
               >
                 Créer
               </Button>
+              {currentUser && currentUser.role === 'admin' && (
+                <Button
+                  variant="outline"
+                  onClick={importFallbackShapes}
+                  size="sm"
+                  className="text-xs md:text-sm px-3 md:px-4 border-orange-600 text-orange-700 hover:bg-orange-50"
+                >
+                  Importer dessins
+                </Button>
+              )}
             </div>
             {isOfflineMode && (
                               <motion.p
