@@ -72,19 +72,12 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
     const constrainedX = Math.max(15, Math.min(385, newX));
     const constrainedY = Math.max(15, Math.min(385, newY));
 
-    // Ne mettre à jour que si la position a vraiment changé
-    if (dragState.currentPos && 
-        Math.abs(constrainedX - dragState.currentPos.x) < 0.5 && 
-        Math.abs(constrainedY - dragState.currentPos.y) < 0.5) {
-      return;
-    }
-
-    // Met à jour uniquement la position visuelle locale, pas les vrais points
+    // Stocker la position sans l'afficher visuellement
     setDragState(prev => ({
       ...prev,
       currentPos: { x: constrainedX, y: constrainedY }
     }));
-  }, [dragState.isDragging, dragState.draggedIndex, dragState.offset, dragState.currentPos]);
+  }, [dragState.isDragging, dragState.draggedIndex, dragState.offset]);
 
   const handleMouseUp = useCallback(() => {
     // Appliquer le mouvement seulement au relâchement
@@ -136,24 +129,16 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
 
           {/* Lignes entre points connectés */}
           {points.map((point, index) => {
-            // Utiliser la position de drag si ce point est en cours de déplacement
-            const displayPoint = (dragState.draggedIndex === index && dragState.currentPos) 
-              ? dragState.currentPos 
-              : point;
-            
             return point.connections && point.connections.map(connectedIndex => {
               const connectedPoint = points[connectedIndex];
-              const displayConnected = (dragState.draggedIndex === connectedIndex && dragState.currentPos)
-                ? dragState.currentPos
-                : connectedPoint;
               
               return (
               <motion.line
                 key={`${index}-${connectedIndex}`}
-                x1={displayPoint.x}
-                y1={displayPoint.y}
-                x2={(displayConnected && displayConnected.x) || 0}
-                y2={(displayConnected && displayConnected.y) || 0}
+                x1={point.x}
+                y1={point.y}
+                x2={(connectedPoint && connectedPoint.x) || 0}
+                y2={(connectedPoint && connectedPoint.y) || 0}
                 stroke={isPreview ? "#3b82f6" : "#64748b"}
                 strokeWidth={isPreview ? "4" : "3"}
                 strokeLinecap="round"
@@ -166,16 +151,11 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
           
           {/* Points */}
           {points.map((point, index) => {
-            // Utiliser la position de drag si ce point est en cours de déplacement
-            const displayPoint = (dragState.draggedIndex === index && dragState.currentPos) 
-              ? dragState.currentPos 
-              : point;
-            
             return (
             <motion.g key={index}>
               <motion.circle
-                cx={displayPoint.x}
-                cy={displayPoint.y}
+                cx={point.x}
+                cy={point.y}
                 r={isPreview ? "10" : "15"}
                 fill={
                   dragState.draggedIndex === index ? "#ef4444" :
