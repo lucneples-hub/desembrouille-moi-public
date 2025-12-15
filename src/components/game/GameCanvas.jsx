@@ -72,7 +72,7 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
     const constrainedX = Math.max(15, Math.min(385, newX));
     const constrainedY = Math.max(15, Math.min(385, newY));
 
-    // Stocker la position sans l'afficher visuellement
+    // Mettre à jour la position visuelle pendant le drag
     setDragState(prev => ({
       ...prev,
       currentPos: { x: constrainedX, y: constrainedY }
@@ -129,16 +129,23 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
 
           {/* Lignes entre points connectés */}
           {points.map((point, index) => {
+            const displayPoint = (dragState.draggedIndex === index && dragState.currentPos) 
+              ? dragState.currentPos 
+              : point;
+
             return point.connections && point.connections.map(connectedIndex => {
               const connectedPoint = points[connectedIndex];
-              
+              const displayConnected = (dragState.draggedIndex === connectedIndex && dragState.currentPos)
+                ? dragState.currentPos
+                : connectedPoint;
+
               return (
               <motion.line
                 key={`${index}-${connectedIndex}`}
-                x1={point.x}
-                y1={point.y}
-                x2={(connectedPoint && connectedPoint.x) || 0}
-                y2={(connectedPoint && connectedPoint.y) || 0}
+                x1={displayPoint.x}
+                y1={displayPoint.y}
+                x2={(displayConnected && displayConnected.x) || 0}
+                y2={(displayConnected && displayConnected.y) || 0}
                 stroke={isPreview ? "#3b82f6" : "#64748b"}
                 strokeWidth={isPreview ? "4" : "3"}
                 strokeLinecap="round"
@@ -151,11 +158,15 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
           
           {/* Points */}
           {points.map((point, index) => {
+            const displayPoint = (dragState.draggedIndex === index && dragState.currentPos) 
+              ? dragState.currentPos 
+              : point;
+
             return (
             <motion.g key={index}>
               <motion.circle
-                cx={point.x}
-                cy={point.y}
+                cx={displayPoint.x}
+                cy={displayPoint.y}
                 r={isPreview ? "10" : "15"}
                 fill={
                   dragState.draggedIndex === index ? "#ef4444" :
@@ -179,7 +190,6 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
                   stiffness: 200,
                   damping: 20
                 }}
-                whileHover={!isPreview && !isLocked ? { scale: 1.1 } : {}}
                 whileTap={!isPreview && !isLocked ? { scale: 0.95 } : {}}
               />
             </motion.g>
