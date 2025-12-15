@@ -291,52 +291,46 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-              <div className="flex justify-between items-center">
-                <CardTitle className="flex items-center gap-2">
-                  Canvas de création
-                  <Badge variant="outline">{points.length} points</Badge>
-                </CardTitle>
-                <div className="flex gap-2">
+              <div className="flex justify-center items-center gap-3">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() => setShowConnections(!showConnections)}
+                >
+                  {showConnections ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                </Button>
+                <Button
+                  variant={isPreviewMode ? "default" : "outline"}
+                  size="lg"
+                  onClick={() => setIsPreviewMode(!isPreviewMode)}
+                >
+                  {isPreviewMode ? 'Édition' : 'Aperçu'}
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                />
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Charger une image de référence"
+                >
+                  <span className="text-2xl">📷</span>
+                </Button>
+                {backgroundImage && (
                   <Button
                     variant="outline"
-                    size="sm"
-                    onClick={() => setShowConnections(!showConnections)}
+                    size="lg"
+                    onClick={clearBackgroundImage}
+                    title="Retirer l'image"
                   >
-                    {showConnections ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                    ❌
                   </Button>
-                  <Button
-                    variant={isPreviewMode ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setIsPreviewMode(!isPreviewMode)}
-                  >
-                    {isPreviewMode ? 'Édition' : 'Aperçu'}
-                  </Button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
-                    title="Charger une image de référence"
-                  >
-                    📷
-                  </Button>
-                  {backgroundImage && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={clearBackgroundImage}
-                      title="Retirer l'image"
-                    >
-                      ❌
-                    </Button>
-                  )}
-                </div>
+                )}
               </div>
             </CardHeader>
             <CardContent>
