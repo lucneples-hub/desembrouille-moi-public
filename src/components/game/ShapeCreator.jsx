@@ -35,6 +35,8 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const [history, setHistory] = useState([]);
   const [localShapes, setLocalShapes] = useState([]);
   const [editingLocalIndex, setEditingLocalIndex] = useState(null);
+  const [backgroundImage, setBackgroundImage] = useState(null);
+  const fileInputRef = useRef(null);
 
   // Charger les dessins locaux au démarrage
   React.useEffect(() => {
@@ -47,6 +49,24 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const saveLocalShapes = (shapes) => {
     localStorage.setItem('myLocalShapes', JSON.stringify(shapes));
     setLocalShapes(shapes);
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setBackgroundImage(event.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const clearBackgroundImage = () => {
+    setBackgroundImage(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const saveShapeLocally = () => {
@@ -79,7 +99,8 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     setSelectedPoint(null);
     setConnectingMode(false);
     setHistory([]);
-  };
+    clearBackgroundImage();
+    };
 
   const editLocalShape = (index) => {
     const shape = localShapes[index];
@@ -246,13 +267,14 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
       setSelectedPoint(null);
       setConnectingMode(false);
       setHistory([]);
-      
+      clearBackgroundImage();
+
       alert('Votre dessin a été sauvegardé ! Il est maintenant disponible pour tous les joueurs.');
-    } catch (error) {
+      } catch (error) {
       alert('Erreur lors de la sauvegarde. Veuillez réessayer.');
-    }
-    setIsSaving(false);
-  };
+      }
+      setIsSaving(false);
+      };
 
   return (
     <div className="space-y-6">
@@ -289,6 +311,31 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   >
                     {isPreviewMode ? 'Édition' : 'Aperçu'}
                   </Button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Charger une image de référence"
+                  >
+                    📷
+                  </Button>
+                  {backgroundImage && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={clearBackgroundImage}
+                      title="Retirer l'image"
+                    >
+                      ❌
+                    </Button>
+                  )}
                 </div>
               </div>
             </CardHeader>
@@ -304,7 +351,21 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   height="400"
                   className="border-2 border-slate-300 rounded-xl bg-orange-200 shadow-inner cursor-crosshair"
                   onClick={addPoint}
-                >
+                  >
+                  {/* Image de fond */}
+                  {backgroundImage && (
+                    <image
+                      href={backgroundImage}
+                      x="0"
+                      y="0"
+                      width="400"
+                      height="400"
+                      opacity="0.5"
+                      preserveAspectRatio="xMidYMid slice"
+                      className="pointer-events-none"
+                    />
+                  )}
+
                   {/* Quadrillage 20x20 pour faciliter le positionnement */}
                   <g className="pointer-events-none">
                     {/* Lignes verticales */}
