@@ -395,6 +395,7 @@ export default function DesembrouilleMoi() {
   const [sharePseudo, setSharePseudo] = useState('');
   const [shareContact, setShareContact] = useState('');
   const [isSendingShare, setIsSendingShare] = useState(false);
+  const [rotationChallenge, setRotationChallenge] = useState(null); // 'right' | 'left' | null
 
   const canvasRef = useRef(null);
 
@@ -542,6 +543,7 @@ export default function DesembrouilleMoi() {
     setCurrentPrecision(Math.round(calculateShapeSimilarity(original, scrambled) * 100));
     setFrozenPoints([]); // Reset frozen points
     setFrozenPrecision(0); // Reset frozen precision
+    setRotationChallenge(null); // Reset rotation challenge
 
     setMoves(0);
     setGameState('preview');
@@ -564,6 +566,34 @@ export default function DesembrouilleMoi() {
         return prev - 1;
       });
     }, 1000);
+  };
+
+  const rotatePoints90 = (points, direction) => {
+    // Rotation de 90° autour du centre (200, 200)
+    const centerX = 200;
+    const centerY = 200;
+
+    return points.map(point => {
+      const relX = point.x - centerX;
+      const relY = point.y - centerY;
+
+      let newRelX, newRelY;
+      if (direction === 'right') {
+        // Rotation 90° sens horaire: (x,y) -> (y, -x)
+        newRelX = relY;
+        newRelY = -relX;
+      } else {
+        // Rotation 90° sens antihoraire: (x,y) -> (-y, x)
+        newRelX = -relY;
+        newRelY = relX;
+      }
+
+      return {
+        ...point,
+        x: centerX + newRelX,
+        y: centerY + newRelY
+      };
+    });
   };
 
   const scramblePoints = (points) => {
@@ -594,15 +624,20 @@ export default function DesembrouilleMoi() {
 
     const newPoints = [...playerPoints];
     newPoints[index] = { ...newPoints[index], ...newPosition };
-    
+
     // Incrémenter les mouvements immédiatement
     setMoves(prev => prev + 1);
-    
+
+    // Si on est en mode défi rotation, valider contre la version tournée
+    const targetPoints = rotationChallenge 
+      ? rotatePoints90(originalPoints, rotationChallenge)
+      : originalPoints;
+
     // Calculer la nouvelle précision
-    const newPrecision = calculateShapeSimilarity(originalPoints, newPoints);
+    const newPrecision = calculateShapeSimilarity(targetPoints, newPoints);
     const precisionPercent = newPrecision * 100;
     const precisionRounded = Math.round(precisionPercent);
-    
+
     const requiredPrecision = thresholds[playerDifficulty] || 96;
     
     // VÉRIFICATION: Victoire atteinte ?
@@ -799,6 +834,37 @@ export default function DesembrouilleMoi() {
   };
 
 
+  const startRotationChallenge = (direction) => {
+    setRotationChallenge(direction);
+    setIsGameWon(false);
+    setGameState('preview');
+    setPreviewTimer(4);
+    setFrozenPoints([]);
+    setFrozenPrecision(0);
+    setShowSignaturePrompt(false);
+    setPendingScoreData(null);
+
+    // Générer un nouveau mélange
+    const newScrambled = scramblePoints(originalPoints);
+    setScrambledPoints(newScrambled);
+
+    const countdown = setInterval(() => {
+      setPreviewTimer(prev => {
+        if (prev <= 1) {
+          clearInterval(countdown);
+          setPlayerPoints([...newScrambled]);
+          setMoves(0);
+          setGameState('playing');
+          setStartTime(Date.now());
+          const targetPoints = rotatePoints90(originalPoints, direction);
+          setCurrentPrecision(Math.round(calculateShapeSimilarity(targetPoints, newScrambled) * 100));
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
   const resetLevel = () => {
     setIsGameWon(false);
     setGameState('preview');
@@ -807,6 +873,7 @@ export default function DesembrouilleMoi() {
     setFrozenPrecision(0); // Reset frozen precision on restart
     setShowSignaturePrompt(false); // Hide prompt if visible
     setPendingScoreData(null); // Clear pending score data
+    setRotationChallenge(null); // Reset rotation challenge
 
     // Générer un nouveau mélange à chaque recommencement
     const newScrambled = scramblePoints(originalPoints);
@@ -1280,14 +1347,19 @@ export default function DesembrouilleMoi() {
                                     precision={frozenPrecision}
                                     shapeName={currentShapeName}
                                     previousRecordHolder={pendingScoreData?.previousRecordHolder}
+                                    isRotationChallenge={rotationChallenge !== null}
+                                    rotationDirection={rotationChallenge}
                                     onGoToCommunity={() => {
                                       setIsGameWon(false);
+                                      setRotationChallenge(null);
                                       goToCommunity();
                                     }}
                                     onPlayAgain={() => {
                                       setIsGameWon(false);
+                                      setRotationChallenge(null);
                                       startNewGame(currentShape, playerDifficulty);
                                     }}
+                                    onRotationChallenge={startRotationChallenge}
                                   />
                                 )}
                               </motion.div>

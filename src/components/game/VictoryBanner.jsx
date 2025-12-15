@@ -6,7 +6,7 @@ import { Trophy, Users, Award, Target, Star, Share2, Clock } from 'lucide-react'
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 
-export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName, previousRecordHolder }) {
+export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName, previousRecordHolder, isRotationChallenge, rotationDirection, onRotationChallenge }) {
   const [allBestTimes, setAllBestTimes] = useState({ facile: null, moyen: null, difficile: null });
   const [loadingScores, setLoadingScores] = useState(true);
 
@@ -206,9 +206,41 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
                 ))}
               </div>
             )}
-          </div>
-          
-          <div className="flex flex-col sm:flex-row gap-3">
+            </div>
+
+            {!isRotationChallenge && onRotationChallenge && (
+            <div className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-300 rounded-lg">
+              <div className="text-center mb-3">
+                <div className="text-lg font-bold text-purple-800 mb-1">🎯 BRAVO !</div>
+                <div className="text-sm text-purple-700">Maintenant plus difficile, veux-tu refaire le même dessin...</div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => onRotationChallenge('right')}
+                  className="flex-1 bg-purple-600 hover:bg-purple-700"
+                >
+                  🔄 Tourné 90° à droite
+                </Button>
+                <Button
+                  onClick={() => onRotationChallenge('left')}
+                  className="flex-1 bg-pink-600 hover:bg-pink-700"
+                >
+                  🔄 Tourné 90° à gauche
+                </Button>
+              </div>
+            </div>
+            )}
+
+            {isRotationChallenge && (
+            <div className="p-3 bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-400 rounded-lg text-center">
+              <div className="text-lg font-bold text-orange-800 mb-1">
+                🏆 Défi Rotation {rotationDirection === 'right' ? '90° Droite' : '90° Gauche'} réussi !
+              </div>
+              <div className="text-sm text-orange-700">Tu es un vrai champion !</div>
+            </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-3">
             <Button
               variant="outline"
               onClick={onPlayAgain}
@@ -231,7 +263,7 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
             >
               <Share2 className="w-4 h-4" />
             </Button>
-          </div>
+            </div>
         </CardContent>
       </Card>
     </motion.div>
