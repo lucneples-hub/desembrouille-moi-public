@@ -142,9 +142,17 @@ export default function LocalShapesManager({
     setSyncStatus(null);
     
     try {
-      const user = await base44.auth.me();
+      let creatorName = 'Créateur local';
+      try {
+        const user = await base44.auth.me();
+        creatorName = user.full_name || user.email;
+      } catch (err) {
+        // Utilisateur non connecté, continuer avec le nom par défaut
+      }
+      
       let successCount = 0;
       let errorCount = 0;
+      let firstError = null;
       
       for (const shape of localShapes) {
         try {
@@ -154,13 +162,14 @@ export default function LocalShapesManager({
             points: shape.points,
             difficulty: difficultyValue,
             suggested_difficulty: difficultyValue,
-            creator_name: user.full_name || user.email,
+            creator_name: creatorName,
             is_approved: true,
             plays_count: 0
           });
           successCount++;
         } catch (err) {
-          console.error('Erreur sync:', err);
+          console.error('Erreur sync shape:', shape.name, err);
+          if (!firstError) firstError = err;
           errorCount++;
         }
       }
@@ -170,11 +179,16 @@ export default function LocalShapesManager({
         error: errorCount
       });
       
+      if (errorCount > 0 && firstError) {
+        alert(`${errorCount} erreur(s). Détails: ${firstError.message || 'Erreur inconnue'}`);
+      }
+      
       if (successCount > 0 && confirm(`${successCount} dessin(s) synchronisé(s) ! Voulez-vous supprimer les copies locales ?`)) {
         onSaveLocalShapes([]);
       }
     } catch (error) {
-      alert('Erreur lors de la synchronisation. Veuillez réessayer.');
+      console.error('Erreur globale sync:', error);
+      alert('Erreur lors de la synchronisation: ' + (error.message || 'Erreur inconnue'));
     }
     
     setSyncing(false);
