@@ -422,6 +422,31 @@ export default function DesembrouilleMoi() {
     }
   };
 
+  const importFallbackShapes = async () => {
+    if (!currentUser || currentUser.role !== 'admin') return;
+
+    if (!window.confirm(`Voulez-vous importer les ${FALLBACK_SHAPES.length} dessins de base dans la base de données ?`)) {
+      return;
+    }
+
+    try {
+      for (const shape of FALLBACK_SHAPES) {
+        await base44.entities.CustomShape.create({
+          name: shape.name,
+          points: shape.points,
+          creator_name: shape.creator_name,
+          is_approved: true,
+          plays_count: 0,
+          suggested_difficulty: shape.suggested_difficulty
+        });
+      }
+      alert('Dessins importés avec succès !');
+      window.location.reload();
+    } catch (error) {
+      alert('Erreur lors de l\'importation : ' + error.message);
+    }
+  };
+
   const loadTolerances = async () => {
     try {
       const config = await base44.entities.GameConfig.filter({ key: 'thresholds' });
