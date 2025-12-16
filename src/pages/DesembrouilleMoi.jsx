@@ -1049,7 +1049,7 @@ export default function DesembrouilleMoi() {
             {/* Boutons en mode jeu */}
             {viewMode === 'game' && (
               <>
-                <div className="flex justify-between items-center mb-2 px-2">
+                <div className="flex justify-center items-center mb-2 px-2 gap-4">
                   <Button 
                     variant="outline" 
                     size="icon" 
@@ -1058,21 +1058,19 @@ export default function DesembrouilleMoi() {
                   >
                     <Share2 className="w-4 h-4" />
                   </Button>
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
-                      size="icon" 
-                      className="border-blue-600 text-blue-700 hover:bg-blue-50"
-                      onClick={() => setShowInfoModal(true)}
-                    >
-                      <Info className="w-4 h-4" />
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="border-blue-600 text-blue-700 hover:bg-blue-50"
+                    onClick={() => setShowInfoModal(true)}
+                  >
+                    <Info className="w-4 h-4" />
+                  </Button>
+                  <Link to={createPageUrl('Profile')}>
+                    <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
+                      <User className="w-4 h-4" />
                     </Button>
-                    <Link to={createPageUrl('Profile')}>
-                      <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
-                        <User className="w-4 h-4" />
-                      </Button>
-                    </Link>
-                  </div>
+                  </Link>
                 </div>
 
                 <div className="flex justify-center gap-1 md:gap-2 mb-4">
