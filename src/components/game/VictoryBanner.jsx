@@ -118,7 +118,7 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
           <div className="flex justify-center items-center gap-2">
             <Trophy className="w-5 h-5 text-yellow-500" />
             <CardTitle className="text-xl font-bold text-slate-800">
-              Défi terminé !
+              Défi terminé en {time}s !
             </CardTitle>
             <Trophy className="w-5 h-5 text-yellow-500" />
             <Button
