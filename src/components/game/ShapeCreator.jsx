@@ -29,6 +29,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const [connectingMode, setConnectingMode] = useState(false);
   const [shapeName, setShapeName] = useState('');
   const [difficulty, setDifficulty] = useState('moyen');
+  const [instructions, setInstructions] = useState('');
   const [showConnections, setShowConnections] = useState(true);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -77,6 +78,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
       name: shapeName.trim(),
       points: points,
       difficulty: difficulty,
+      instructions: instructions.trim() || undefined,
       created_date: new Date().toISOString()
     };
 
@@ -96,6 +98,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     // Réinitialiser le formulaire
     setPoints([]);
     setShapeName('');
+    setInstructions('');
     setSelectedPoint(null);
     setConnectingMode(false);
     setHistory([]);
@@ -107,6 +110,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     setPoints(shape.points);
     setShapeName(shape.name);
     setDifficulty(shape.difficulty || 'moyen');
+    setInstructions(shape.instructions || '');
     setEditingLocalIndex(index);
     setHistory([]);
   };
@@ -256,6 +260,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
         name: shapeName.trim(),
         points: points,
         difficulty: difficulty,
+        instructions: instructions.trim() || undefined,
         creator_name: creatorName,
         is_approved: true,
         plays_count: 0
@@ -612,6 +617,20 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                     <SelectItem value="difficile">Difficile</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="instructions">Consigne (optionnel)</Label>
+                <Input
+                  id="instructions"
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  placeholder="Ex: C'est une maison"
+                  maxLength={200}
+                />
+                <p className="text-xs text-slate-500">
+                  Indice qui s'affichera pendant le jeu
+                </p>
               </div>
               
               <Button
