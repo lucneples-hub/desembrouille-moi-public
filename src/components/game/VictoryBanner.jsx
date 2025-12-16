@@ -122,7 +122,7 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
             <div className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-300 rounded-lg">
               <div className="text-center mb-3">
                 <div className="text-lg font-bold text-purple-800 mb-1">🎯 BRAVO !</div>
-                <div className="text-sm text-purple-700">Maintenant plus difficile, veux-tu refaire le même dessin...</div>
+                <div className="text-sm text-purple-700">Maintenant plus difficile, veux-tu refaire le même dessin tourné...</div>
               </div>
               <div className="flex gap-2">
                 <Button
