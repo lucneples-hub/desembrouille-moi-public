@@ -115,6 +115,14 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
               Défi terminé !
             </CardTitle>
             <Trophy className="w-5 h-5 text-yellow-500" />
+            <Button
+              onClick={handleShare}
+              variant="outline"
+              className="border-orange-500 text-orange-600 hover:bg-orange-50"
+              size="icon"
+            >
+              <Share2 className="w-4 h-4" />
+            </Button>
           </div>
         </CardHeader>
         <CardContent className="p-0 space-y-4">
@@ -172,14 +180,6 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
             >
               Autres dessins
               <Users className="w-4 h-4 ml-2" />
-            </Button>
-            <Button
-              onClick={handleShare}
-              variant="outline"
-              className="border-orange-500 text-orange-600 hover:bg-orange-50"
-              size="icon"
-            >
-              <Share2 className="w-4 h-4" />
             </Button>
             </div>
         </CardContent>
