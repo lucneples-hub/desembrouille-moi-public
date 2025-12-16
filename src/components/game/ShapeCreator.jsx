@@ -626,7 +626,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   id="instructions"
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
-                  placeholder="Ex: C'est une maison"
+                  placeholder="Consigne ici"
                   maxLength={200}
                 />
                 <p className="text-xs text-slate-500">

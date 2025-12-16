@@ -1166,20 +1166,22 @@ export default function DesembrouilleMoi() {
                                         >
                                           Fermer
                                         </Button>
-                                        <Button
-                                          onClick={() => setEditingInstructions(currentShape.instructions)}
-                                          className="flex-1 bg-orange-600 hover:bg-orange-700"
-                                        >
-                                          Modifier
-                                        </Button>
+                                        {currentUser && currentUser.role === 'admin' && (
+                                          <Button
+                                            onClick={() => setEditingInstructions(currentShape.instructions)}
+                                            className="flex-1 bg-orange-600 hover:bg-orange-700"
+                                          >
+                                            Modifier
+                                          </Button>
+                                        )}
                                       </div>
                                     </>
-                                  ) : (
+                                  ) : currentUser && currentUser.role === 'admin' ? (
                                     <>
                                       <Input
                                         value={editingInstructions || currentShape.instructions || ''}
                                         onChange={(e) => setEditingInstructions(e.target.value)}
-                                        placeholder="Ex: C'est une maison"
+                                        placeholder="Consigne ici"
                                         maxLength={200}
                                         className="mb-3"
                                         autoFocus
@@ -1213,12 +1215,16 @@ export default function DesembrouilleMoi() {
                                         >
                                           Enregistrer
                                         </Button>
-                                      </div>
-                                    </>
-                                  )}
-                                </motion.div>
-                              </motion.div>
-                            )}
+                                        </div>
+                                        </>
+                                        ) : (
+                                        <div className="p-4 bg-orange-50 rounded-lg mb-3">
+                                        <p className="text-sm text-orange-700">Seul l'admin peut modifier les consignes.</p>
+                                        </div>
+                                        )}
+                                        </motion.div>
+                                        </motion.div>
+                                        )}
 
                           {/* Modal Infos */}
                             {showInfoModal && (
