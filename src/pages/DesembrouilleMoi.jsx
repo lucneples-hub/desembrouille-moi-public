@@ -943,36 +943,32 @@ export default function DesembrouilleMoi() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-4 md:mb-8"
           >
-            <div className="flex justify-between items-start mb-2">
-                              <div className="flex-1 flex justify-start">
-                                <Button 
-                                  variant="outline" 
-                                  size="icon" 
-                                  className="border-teal-600 text-teal-700 hover:bg-teal-50"
-                                  onClick={() => setShowShareModal(true)}
-                                >
-                                  <Share2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 flex-1 text-center">
-                                Désembrouille-moi
-                              </h1>
-                              <div className="flex-1 flex justify-end gap-2">
-                                <Button 
-                                  variant="outline" 
-                                  size="icon" 
-                                  className="border-blue-600 text-blue-700 hover:bg-blue-50"
-                                  onClick={() => setShowInfoModal(true)}
-                                >
-                                  <Info className="w-4 h-4" />
-                                </Button>
-                                <Link to={createPageUrl('Profile')}>
-                                  <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
-                                    <User className="w-4 h-4" />
-                                  </Button>
-                                </Link>
-                              </div>
-                            </div>
+            <div className="flex justify-center items-center gap-4 mb-2">
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="border-teal-600 text-teal-700 hover:bg-teal-50"
+                onClick={() => setShowShareModal(true)}
+              >
+                <Share2 className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="border-blue-600 text-blue-700 hover:bg-blue-50"
+                onClick={() => setShowInfoModal(true)}
+              >
+                <Info className="w-4 h-4" />
+              </Button>
+              <Link to={createPageUrl('Profile')}>
+                <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
+                  <User className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
+              Désembrouille-moi
+            </h1>
             <p className="text-sm md:text-base text-slate-600 px-4">
               Reconstitue le dessin en remettant les points à leur place
             </p>
