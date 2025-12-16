@@ -1369,7 +1369,7 @@ export default function DesembrouilleMoi() {
                                           )}
 
                           {!isGameWon && (
-                            <div className="flex justify-center items-center gap-6 my-2 text-sm font-medium text-slate-700">
+                            <div className="flex justify-between items-center my-2 text-sm font-medium text-slate-700">
                                <button
                                 onClick={resetLevel}
                                 className="hover:text-red-600 transition-colors"
