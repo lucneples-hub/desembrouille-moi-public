@@ -1011,31 +1011,52 @@ export default function DesembrouilleMoi() {
 
             {/* Boutons en mode jeu */}
             {viewMode === 'game' && (
-              <div className="flex justify-between items-center mb-2 px-2">
-                <Button 
-                  variant="outline" 
-                  size="icon" 
-                  className="border-teal-600 text-teal-700 hover:bg-teal-50"
-                  onClick={() => setShowShareModal(true)}
-                >
-                  <Share2 className="w-4 h-4" />
-                </Button>
-                <div className="flex gap-2">
+              <>
+                <div className="flex justify-between items-center mb-2 px-2">
                   <Button 
                     variant="outline" 
                     size="icon" 
-                    className="border-blue-600 text-blue-700 hover:bg-blue-50"
-                    onClick={() => setShowInfoModal(true)}
+                    className="border-teal-600 text-teal-700 hover:bg-teal-50"
+                    onClick={() => setShowShareModal(true)}
                   >
-                    <Info className="w-4 h-4" />
+                    <Share2 className="w-4 h-4" />
                   </Button>
-                  <Link to={createPageUrl('Profile')}>
-                    <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
-                      <User className="w-4 h-4" />
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="icon" 
+                      className="border-blue-600 text-blue-700 hover:bg-blue-50"
+                      onClick={() => setShowInfoModal(true)}
+                    >
+                      <Info className="w-4 h-4" />
                     </Button>
-                  </Link>
+                    <Link to={createPageUrl('Profile')}>
+                      <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
+                        <User className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
-              </div>
+
+                <div className="flex justify-center gap-1 md:gap-2 mb-4">
+                  <Button
+                    variant={viewMode === 'community' ? "default" : "outline"}
+                    onClick={() => setViewMode('community')}
+                    size="sm"
+                    className={`text-xs md:text-sm px-3 md:px-4 ${viewMode === 'community' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'border-teal-600 text-teal-700 hover:bg-teal-50'}`}
+                  >
+                    Dessins de la Communauté
+                  </Button>
+                  <Button
+                    variant={viewMode === 'creator' ? "default" : "outline"}
+                    onClick={() => setViewMode('creator')}
+                    size="sm"
+                    className={`text-xs md:text-sm px-3 md:px-4 ${viewMode === 'creator' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'border-teal-600 text-teal-700 hover:bg-teal-50'}`}
+                  >
+                    Créer
+                  </Button>
+                </div>
+              </>
             )}
 
                           {/* Modal Infos */}
