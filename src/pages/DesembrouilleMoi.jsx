@@ -936,6 +936,7 @@ export default function DesembrouilleMoi() {
       <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-2 md:p-4">
         <div className="max-w-4xl mx-auto">
           {/* HAUT DE PAGE */}
+          {viewMode !== 'game' && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1005,6 +1006,26 @@ export default function DesembrouilleMoi() {
                               </motion.p>
                             )}
                           </motion.div>
+            )}
+
+            {/* Boutons en mode jeu */}
+            {viewMode === 'game' && (
+            <div className="flex justify-between items-center mb-2 px-2">
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="border-teal-600 text-teal-700 hover:bg-teal-50"
+                onClick={() => setShowShareModal(true)}
+              >
+                <Share2 className="w-4 h-4" />
+              </Button>
+              <Link to={createPageUrl('Profile')}>
+                <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
+                  <User className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
+            )}
 
                           {/* Modal Partage */}
                           <AnimatePresence>
@@ -1126,8 +1147,8 @@ export default function DesembrouilleMoi() {
             {viewMode === 'game' && (
                 <motion.div key="game" initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }}>
                   {/* STATS COMPACTES (DESSIN, DIFFICULTÉ) */}
-                  <div className="flex justify-center items-center gap-3 mb-2 md:mb-4">
-                    <span className="text-sm md:text-base font-bold text-slate-800 truncate max-w-[150px]">{currentShapeName || '-'}</span>
+                  <div className="flex justify-center items-center gap-3 mb-2">
+                    <span className="text-sm font-bold text-slate-800 truncate max-w-[150px]">{currentShapeName || '-'}</span>
                     <Badge className={`${playerDifficulty === 'facile' ? 'bg-green-100 text-green-800' : playerDifficulty === 'moyen' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} text-xs`}>
                           {playerDifficulty}
                         </Badge>
@@ -1157,23 +1178,17 @@ export default function DesembrouilleMoi() {
                       )}
 
                       {gameState === 'playing' && (
-                        <motion.div key="playing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+                        <motion.div key="playing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4 pb-20">
                           {!isGameWon && (
-                              <motion.div key="game-info" className="flex justify-center items-center gap-4 p-3 bg-slate-50 rounded-lg">
-                                <div className="flex items-center gap-2">
-                                  <Clock className="w-4 h-4 text-blue-600" />
-                                  <span className="font-mono text-base font-medium text-slate-700">
-                                    <GameTimer startTime={startTime} />
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Target className="w-4 h-4 text-purple-600" />
-                                  <span className="font-bold text-blue-600">
-                                    {currentPrecision}%
-                                  </span>
-                                </div>
-                              </motion.div>
-                          )}
+                                              <motion.div key="game-info" className="flex justify-center items-center gap-4 p-3 bg-slate-50 rounded-lg">
+                                                <div className="flex items-center gap-2">
+                                                  <Clock className="w-4 h-4 text-blue-600" />
+                                                  <span className="font-mono text-base font-medium text-slate-700">
+                                                    <GameTimer startTime={startTime} />
+                                                  </span>
+                                                </div>
+                                              </motion.div>
+                                          )}
 
                           {!isGameWon && (
                             <div className="flex justify-center items-center gap-6 my-2 text-sm font-medium text-slate-700">
