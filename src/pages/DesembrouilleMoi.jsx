@@ -1418,7 +1418,7 @@ export default function DesembrouilleMoi() {
                               {currentShape?.instructions && (
                                 <button
                                   onClick={() => setShowShapeInstructions(true)}
-                                  className="hover:text-blue-600 transition-colors"
+                                  className="text-red-600 hover:text-red-700 transition-colors"
                                   title="Voir les consignes"
                                 >
                                   <Info className="w-5 h-5" />
