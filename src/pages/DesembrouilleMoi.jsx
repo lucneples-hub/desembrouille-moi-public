@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle }
   from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Play, RotateCcw, Trophy, Clock, Target, Users, Eye, User, Share2, X } from 'lucide-react';
+import { Play, RotateCcw, Trophy, Clock, Target, Users, Eye, User, Share2, X, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from './utils';
@@ -396,6 +396,7 @@ export default function DesembrouilleMoi() {
   const [shareContact, setShareContact] = useState('');
   const [isSendingShare, setIsSendingShare] = useState(false);
   const [rotationChallenge, setRotationChallenge] = useState(null); // 'right' | 'left' | null
+  const [showInfoModal, setShowInfoModal] = useState(false);
 
   const canvasRef = useRef(null);
 
@@ -1010,22 +1011,93 @@ export default function DesembrouilleMoi() {
 
             {/* Boutons en mode jeu */}
             {viewMode === 'game' && (
-            <div className="flex justify-between items-center mb-2 px-2">
-              <Button 
-                variant="outline" 
-                size="icon" 
-                className="border-teal-600 text-teal-700 hover:bg-teal-50"
-                onClick={() => setShowShareModal(true)}
-              >
-                <Share2 className="w-4 h-4" />
-              </Button>
-              <Link to={createPageUrl('Profile')}>
-                <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
-                  <User className="w-4 h-4" />
+              <div className="flex justify-between items-center mb-2 px-2">
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="border-teal-600 text-teal-700 hover:bg-teal-50"
+                  onClick={() => setShowShareModal(true)}
+                >
+                  <Share2 className="w-4 h-4" />
                 </Button>
-              </Link>
-            </div>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="border-blue-600 text-blue-700 hover:bg-blue-50"
+                    onClick={() => setShowInfoModal(true)}
+                  >
+                    <Info className="w-4 h-4" />
+                  </Button>
+                  <Link to={createPageUrl('Profile')}>
+                    <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
+                      <User className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </div>
+              </div>
             )}
+
+                          {/* Modal Infos */}
+                          <AnimatePresence>
+                            {showInfoModal && (
+                              <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+                                onClick={() => setShowInfoModal(false)}
+                              >
+                                <motion.div
+                                  initial={{ scale: 0.9, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  exit={{ scale: 0.9, opacity: 0 }}
+                                  className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <div className="flex justify-between items-center mb-4">
+                                    <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                      <Info className="w-5 h-5 text-blue-600" />
+                                      Conseils & Infos
+                                    </h2>
+                                    <Button variant="ghost" size="icon" onClick={() => setShowInfoModal(false)}>
+                                      <X className="w-5 h-5" />
+                                    </Button>
+                                  </div>
+
+                                  <div className="space-y-4 text-slate-700">
+                                    <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
+                                      <User className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                                      <p className="text-sm">
+                                        Si vous voulez retrouver vos parties, vous pouvez vous identifier d'un clic sur le logo <User className="w-4 h-4 inline text-teal-600" />
+                                      </p>
+                                    </div>
+
+                                    <div className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border border-purple-200">
+                                      <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
+                                        💡 Conseils pour démêler plus vite
+                                      </h3>
+                                      <ul className="space-y-2 text-sm">
+                                        <li>• Repérez les lignes qui se croisent ou pas</li>
+                                        <li>• Cherchez les formes particulières uniques dans le dessin pour les reconstituer en premier, les autres points suivront plus facilement</li>
+                                      </ul>
+                                    </div>
+
+                                    <p className="text-center text-lg font-semibold text-teal-600">
+                                      Bon jeu ! 🎮
+                                    </p>
+                                  </div>
+
+                                  <Button
+                                    onClick={() => setShowInfoModal(false)}
+                                    className="w-full mt-4 bg-blue-600 hover:bg-blue-700"
+                                  >
+                                    Compris !
+                                  </Button>
+                                </motion.div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
 
                           {/* Modal Partage */}
                           <AnimatePresence>
