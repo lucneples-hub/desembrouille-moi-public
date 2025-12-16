@@ -402,6 +402,7 @@ export default function DesembrouilleMoi() {
   const [feedbackText, setFeedbackText] = useState('');
   const [isSendingFeedback, setIsSendingFeedback] = useState(false);
   const [showShapeInstructions, setShowShapeInstructions] = useState(false);
+  const [editingInstructions, setEditingInstructions] = useState('');
 
   const canvasRef = useRef(null);
 
@@ -1122,13 +1123,16 @@ export default function DesembrouilleMoi() {
 
                           {/* Modal Instructions du dessin */}
                           <AnimatePresence>
-                            {showShapeInstructions && currentShape?.instructions && (
+                            {showShapeInstructions && currentShape && (
                               <motion.div
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
                                 className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
-                                onClick={() => setShowShapeInstructions(false)}
+                                onClick={() => {
+                                  setShowShapeInstructions(false);
+                                  setEditingInstructions('');
+                                }}
                               >
                                 <motion.div
                                   initial={{ scale: 0.9, opacity: 0 }}
@@ -1142,19 +1146,76 @@ export default function DesembrouilleMoi() {
                                       <Info className="w-5 h-5 text-blue-600" />
                                       Consigne
                                     </h2>
-                                    <Button variant="ghost" size="icon" onClick={() => setShowShapeInstructions(false)}>
+                                    <Button variant="ghost" size="icon" onClick={() => {
+                                      setShowShapeInstructions(false);
+                                      setEditingInstructions('');
+                                    }}>
                                       <X className="w-5 h-5" />
                                     </Button>
                                   </div>
-                                  <div className="p-4 bg-blue-50 rounded-lg">
-                                    <p className="text-slate-700">{currentShape.instructions}</p>
-                                  </div>
-                                  <Button
-                                    onClick={() => setShowShapeInstructions(false)}
-                                    className="w-full mt-4 bg-blue-600 hover:bg-blue-700"
-                                  >
-                                    Compris !
-                                  </Button>
+                                  {currentShape.instructions && editingInstructions === '' ? (
+                                    <>
+                                      <div className="p-4 bg-blue-50 rounded-lg mb-3">
+                                        <p className="text-slate-700">{currentShape.instructions}</p>
+                                      </div>
+                                      <div className="flex gap-2">
+                                        <Button
+                                          onClick={() => setShowShapeInstructions(false)}
+                                          variant="outline"
+                                          className="flex-1"
+                                        >
+                                          Fermer
+                                        </Button>
+                                        <Button
+                                          onClick={() => setEditingInstructions(currentShape.instructions)}
+                                          className="flex-1 bg-orange-600 hover:bg-orange-700"
+                                        >
+                                          Modifier
+                                        </Button>
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Input
+                                        value={editingInstructions || currentShape.instructions || ''}
+                                        onChange={(e) => setEditingInstructions(e.target.value)}
+                                        placeholder="Ex: C'est une maison"
+                                        maxLength={200}
+                                        className="mb-3"
+                                        autoFocus
+                                      />
+                                      <div className="flex gap-2">
+                                        <Button
+                                          onClick={() => {
+                                            setShowShapeInstructions(false);
+                                            setEditingInstructions('');
+                                          }}
+                                          variant="outline"
+                                          className="flex-1"
+                                        >
+                                          Annuler
+                                        </Button>
+                                        <Button
+                                          onClick={async () => {
+                                            try {
+                                              await base44.entities.CustomShape.update(currentShape.id, {
+                                                instructions: editingInstructions.trim() || undefined
+                                              });
+                                              setCurrentShape({ ...currentShape, instructions: editingInstructions.trim() || undefined });
+                                              setShowShapeInstructions(false);
+                                              setEditingInstructions('');
+                                              alert('Consigne mise à jour !');
+                                            } catch (error) {
+                                              alert('Erreur lors de la sauvegarde');
+                                            }
+                                          }}
+                                          className="flex-1 bg-green-600 hover:bg-green-700"
+                                        >
+                                          Enregistrer
+                                        </Button>
+                                      </div>
+                                    </>
+                                  )}
                                 </motion.div>
                               </motion.div>
                             )}
@@ -1415,15 +1476,13 @@ export default function DesembrouilleMoi() {
                               >
                                 Recommencer
                               </button>
-                              {currentShape?.instructions && (
-                                <button
-                                  onClick={() => setShowShapeInstructions(true)}
-                                  className="text-red-600 hover:text-red-700 transition-colors"
-                                  title="Voir les consignes"
-                                >
-                                  <Info className="w-5 h-5" />
-                                </button>
-                              )}
+                              <button
+                                onClick={() => setShowShapeInstructions(true)}
+                                className={`${currentShape?.instructions ? 'text-red-600 hover:text-red-700' : 'text-gray-400 hover:text-gray-500'} transition-colors`}
+                                title={currentShape?.instructions ? "Voir/modifier la consigne" : "Ajouter une consigne"}
+                              >
+                                <Info className="w-5 h-5" />
+                              </button>
                                <button
                                 onClick={handleReview}
                                 className="hover:text-blue-600 transition-colors"
