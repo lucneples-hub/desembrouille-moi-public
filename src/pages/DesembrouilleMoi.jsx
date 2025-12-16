@@ -957,7 +957,15 @@ export default function DesembrouilleMoi() {
                               <h1 className="text-3xl md:text-4xl font-bold text-slate-800 flex-1 text-center">
                                 Désembrouille-moi
                               </h1>
-                              <div className="flex-1 flex justify-end">
+                              <div className="flex-1 flex justify-end gap-2">
+                                <Button 
+                                  variant="outline" 
+                                  size="icon" 
+                                  className="border-blue-600 text-blue-700 hover:bg-blue-50"
+                                  onClick={() => setShowInfoModal(true)}
+                                >
+                                  <Info className="w-4 h-4" />
+                                </Button>
                                 <Link to={createPageUrl('Profile')}>
                                   <Button variant="outline" size="icon" className="border-teal-600 text-teal-700 hover:bg-teal-50">
                                     <User className="w-4 h-4" />
