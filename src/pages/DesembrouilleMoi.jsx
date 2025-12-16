@@ -1192,7 +1192,7 @@ export default function DesembrouilleMoi() {
                             </div>
                            )}
 
-                          <div className="w-full max-w-[400px] mx-auto relative">
+                          <div className="w-full max-w-[400px] mx-auto relative mb-4">
                             {!isGameWon && (
                               <>
                                 <button
@@ -1220,31 +1220,33 @@ export default function DesembrouilleMoi() {
                             />
                           </div>
 
-                          {/* Barre de progression */}
+                          {/* Barre de progression fixée en bas */}
                           {!isGameWon && (
-                            <div className="mt-3 px-2">
-                              <div className="relative w-full h-6 bg-slate-200 rounded-full overflow-hidden">
-                                {/* Barre de progression (70% à 100%) */}
-                                <motion.div 
-                                  className={`absolute left-0 top-0 h-full rounded-full ${
-                                    currentPrecision >= thresholds[playerDifficulty]
-                                      ? 'bg-green-500' 
-                                      : 'bg-blue-500'
-                                  }`}
-                                  initial={{ width: 0 }}
-                                  animate={{ width: `${Math.max(0, Math.min(100, ((currentPrecision - 70) / 30) * 100))}%` }}
-                                  transition={{ duration: 0.2 }}
-                                />
-                                {/* Repère du seuil à atteindre */}
-                                <div 
-                                  className="absolute top-0 h-full w-1 bg-red-500 z-10"
-                                  style={{ left: `${((thresholds[playerDifficulty] - 70) / 30) * 100}%` }}
-                                />
-                                {/* Affichage des pourcentages */}
-                                <div className="absolute inset-0 flex items-center justify-center">
-                                  <span className="text-sm font-bold text-white drop-shadow-md">
-                                    {currentPrecision}% / {thresholds[playerDifficulty]}%
-                                  </span>
+                            <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm shadow-lg px-4 py-3 z-50 border-t border-slate-200">
+                              <div className="max-w-4xl mx-auto">
+                                <div className="relative w-full h-8 bg-slate-200 rounded-full overflow-hidden">
+                                  {/* Barre de progression (70% à 100%) */}
+                                  <motion.div 
+                                    className={`absolute left-0 top-0 h-full rounded-full ${
+                                      currentPrecision >= thresholds[playerDifficulty]
+                                        ? 'bg-green-500' 
+                                        : 'bg-blue-500'
+                                    }`}
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${Math.max(0, Math.min(100, ((currentPrecision - 70) / 30) * 100))}%` }}
+                                    transition={{ duration: 0.2 }}
+                                  />
+                                  {/* Repère du seuil à atteindre */}
+                                  <div 
+                                    className="absolute top-0 h-full w-1 bg-red-500 z-10"
+                                    style={{ left: `${((thresholds[playerDifficulty] - 70) / 30) * 100}%` }}
+                                  />
+                                  {/* Affichage des pourcentages */}
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <span className="text-base font-bold text-white drop-shadow-md">
+                                      {currentPrecision}% / {thresholds[playerDifficulty]}%
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                             </div>
