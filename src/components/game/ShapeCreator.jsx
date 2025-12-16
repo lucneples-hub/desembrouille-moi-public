@@ -269,6 +269,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
       // Réinitialiser le formulaire
       setPoints([]);
       setShapeName('');
+      setInstructions('');
       setSelectedPoint(null);
       setConnectingMode(false);
       setHistory([]);
