@@ -401,6 +401,7 @@ export default function DesembrouilleMoi() {
   const [savedPlayerName, setSavedPlayerName] = useState(null); // Nom du joueur pour le partage
   const [feedbackText, setFeedbackText] = useState('');
   const [isSendingFeedback, setIsSendingFeedback] = useState(false);
+  const [showShapeInstructions, setShowShapeInstructions] = useState(false);
 
   const canvasRef = useRef(null);
 
@@ -1119,8 +1120,46 @@ export default function DesembrouilleMoi() {
               </>
             )}
 
-                          {/* Modal Infos */}
+                          {/* Modal Instructions du dessin */}
                           <AnimatePresence>
+                            {showShapeInstructions && currentShape?.instructions && (
+                              <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+                                onClick={() => setShowShapeInstructions(false)}
+                              >
+                                <motion.div
+                                  initial={{ scale: 0.9, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  exit={{ scale: 0.9, opacity: 0 }}
+                                  className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <div className="flex justify-between items-center mb-4">
+                                    <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                      <Info className="w-5 h-5 text-blue-600" />
+                                      Consigne
+                                    </h2>
+                                    <Button variant="ghost" size="icon" onClick={() => setShowShapeInstructions(false)}>
+                                      <X className="w-5 h-5" />
+                                    </Button>
+                                  </div>
+                                  <div className="p-4 bg-blue-50 rounded-lg">
+                                    <p className="text-slate-700">{currentShape.instructions}</p>
+                                  </div>
+                                  <Button
+                                    onClick={() => setShowShapeInstructions(false)}
+                                    className="w-full mt-4 bg-blue-600 hover:bg-blue-700"
+                                  >
+                                    Compris !
+                                  </Button>
+                                </motion.div>
+                              </motion.div>
+                            )}
+
+                          {/* Modal Infos */}
                             {showInfoModal && (
                               <motion.div
                                 initial={{ opacity: 0 }}
@@ -1376,6 +1415,15 @@ export default function DesembrouilleMoi() {
                               >
                                 Recommencer
                               </button>
+                              {currentShape?.instructions && (
+                                <button
+                                  onClick={() => setShowShapeInstructions(true)}
+                                  className="hover:text-blue-600 transition-colors"
+                                  title="Voir les consignes"
+                                >
+                                  <Info className="w-5 h-5" />
+                                </button>
+                              )}
                                <button
                                 onClick={handleReview}
                                 className="hover:text-blue-600 transition-colors"
