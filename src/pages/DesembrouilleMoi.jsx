@@ -1146,14 +1146,6 @@ export default function DesembrouilleMoi() {
 
             {viewMode === 'game' && (
                 <motion.div key="game" initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }}>
-                  {/* STATS COMPACTES (DESSIN, DIFFICULTÉ) */}
-                  <div className="flex justify-center items-center gap-3 mb-2">
-                    <span className="text-sm font-bold text-slate-800 truncate max-w-[150px]">{currentShapeName || '-'}</span>
-                    <Badge className={`${playerDifficulty === 'facile' ? 'bg-green-100 text-green-800' : playerDifficulty === 'moyen' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} text-xs`}>
-                          {playerDifficulty}
-                        </Badge>
-                  </div>
-
                   <Card className="bg-white/90 backdrop-blur-sm shadow-xl border-0">
                     <CardContent className="p-2 md:p-6">
                     <AnimatePresence mode="wait">
