@@ -399,6 +399,8 @@ export default function DesembrouilleMoi() {
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [challengeMessage, setChallengeMessage] = useState(null); // Message de défi
   const [savedPlayerName, setSavedPlayerName] = useState(null); // Nom du joueur pour le partage
+  const [feedbackText, setFeedbackText] = useState('');
+  const [isSendingFeedback, setIsSendingFeedback] = useState(false);
 
   const canvasRef = useRef(null);
 
@@ -822,6 +824,29 @@ export default function DesembrouilleMoi() {
     setEmailInput('');
   };
 
+  const handleSendFeedback = async () => {
+    if (!feedbackText.trim()) {
+      alert('Veuillez saisir un message.');
+      return;
+    }
+
+    setIsSendingFeedback(true);
+    try {
+      const senderInfo = currentUser ? `${currentUser.email} (${currentUser.full_name || 'Utilisateur'})` : 'Utilisateur anonyme';
+      await base44.integrations.Core.SendEmail({
+        to: 'luc.neples@gmail.com',
+        subject: 'Désembrouille-moi - Suggestion d\'amélioration',
+        body: `Suggestion reçue de : ${senderInfo}\n\n${feedbackText}`
+      });
+      alert('Merci pour votre suggestion ! 🎉');
+      setFeedbackText('');
+      setShowInfoModal(false);
+    } catch (error) {
+      alert('Erreur lors de l\'envoi. Veuillez réessayer.');
+    }
+    setIsSendingFeedback(false);
+  };
+
   const handleShareGame = async () => {
     if (!shareContact.trim()) {
       alert('Veuillez saisir un email ou numéro de téléphone.');
@@ -1139,6 +1164,26 @@ export default function DesembrouilleMoi() {
                                       </ul>
                                     </div>
 
+                                    <div className="border-t pt-4">
+                                      <p className="text-sm text-slate-700 mb-3">
+                                        Et si vous avez des idées pour améliorer le jeu, dites moi tout. Je vais essayer de le faire ! Merci
+                                      </p>
+                                      <Input
+                                        type="text"
+                                        placeholder="Votre suggestion..."
+                                        value={feedbackText}
+                                        onChange={(e) => setFeedbackText(e.target.value)}
+                                        className="mb-2"
+                                      />
+                                      <Button
+                                        onClick={handleSendFeedback}
+                                        disabled={isSendingFeedback || !feedbackText.trim()}
+                                        className="w-full bg-green-600 hover:bg-green-700"
+                                      >
+                                        {isSendingFeedback ? 'Envoi...' : 'Envoyer'}
+                                      </Button>
+                                    </div>
+
                                     <p className="text-center text-lg font-semibold text-teal-600">
                                       Bon jeu ! 🎮
                                     </p>
@@ -1146,9 +1191,10 @@ export default function DesembrouilleMoi() {
 
                                   <Button
                                     onClick={() => setShowInfoModal(false)}
-                                    className="w-full mt-4 bg-blue-600 hover:bg-blue-700"
+                                    variant="outline"
+                                    className="w-full mt-4"
                                   >
-                                    Compris !
+                                    Fermer
                                   </Button>
                                 </motion.div>
                               </motion.div>
