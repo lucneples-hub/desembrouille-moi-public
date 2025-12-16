@@ -129,13 +129,13 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
                   onClick={() => onRotationChallenge('left')}
                   className="flex-1 bg-pink-600 hover:bg-pink-700"
                 >
-                  🔄 Tourner 90° à gauche
+                  🔄 90° à gauche
                 </Button>
                 <Button
                   onClick={() => onRotationChallenge('right')}
                   className="flex-1 bg-purple-600 hover:bg-purple-700"
                 >
-                  🔄 Tourner 90° à droite
+                  🔄 90° à droite
                 </Button>
               </div>
             </div>
@@ -153,7 +153,7 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
                 onClick={() => onRotationChallenge(rotationDirection === 'right' ? 'left' : 'right')}
                 className="w-full bg-orange-600 hover:bg-orange-700"
               >
-                🔄 Tourner 90° à {rotationDirection === 'right' ? 'gauche' : 'droite'}
+                🔄 90° à {rotationDirection === 'right' ? 'gauche' : 'droite'}
               </Button>
             </div>
             )}
