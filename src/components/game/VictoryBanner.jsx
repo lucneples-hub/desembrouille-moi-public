@@ -6,7 +6,7 @@ import { Trophy, Users, Award, Target, Star, Share2, Clock } from 'lucide-react'
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 
-export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName, previousRecordHolder, isRotationChallenge, rotationDirection, onRotationChallenge }) {
+export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName, previousRecordHolder, isRotationChallenge, rotationDirection, onRotationChallenge, playerName }) {
   const [allBestTimes, setAllBestTimes] = useState({ facile: null, moyen: null, difficile: null });
   const [loadingScores, setLoadingScores] = useState(true);
 
@@ -61,11 +61,17 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
   const stars = getStars();
 
   const handleShare = () => {
-    const url = `${window.location.origin}${window.location.pathname}?challenge=${encodeURIComponent(shapeName)}&time=${time}&difficulty=${difficulty}`;
+    const gameUrl = window.location.origin.includes('modal.host') 
+      ? 'https://desembrouille-moi.base44.app' 
+      : window.location.origin;
+    const sender = playerName || 'Un ami';
+    const url = `${gameUrl}?challenge=${encodeURIComponent(shapeName)}&time=${time}&difficulty=${difficulty}&sender=${encodeURIComponent(sender)}`;
+    const text = `${sender} a réalisé le dessin "${shapeName}" en ${time}s en mode ${difficulty} ! Dis-moi si tu as fait mieux 🎯`;
+    
     if (navigator.share) {
       navigator.share({
         title: 'Désembrouille-moi - Défi',
-        text: `J'ai résolu "${shapeName}" en ${time}s en mode ${difficulty} ! Peux-tu faire mieux ? 🎯`,
+        text: text,
         url: url
       }).catch(() => {
         navigator.clipboard.writeText(url);

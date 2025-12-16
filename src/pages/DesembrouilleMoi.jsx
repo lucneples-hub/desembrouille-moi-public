@@ -397,11 +397,14 @@ export default function DesembrouilleMoi() {
   const [isSendingShare, setIsSendingShare] = useState(false);
   const [rotationChallenge, setRotationChallenge] = useState(null); // 'right' | 'left' | null
   const [showInfoModal, setShowInfoModal] = useState(false);
+  const [challengeMessage, setChallengeMessage] = useState(null); // Message de défi
+  const [savedPlayerName, setSavedPlayerName] = useState(null); // Nom du joueur pour le partage
 
   const canvasRef = useRef(null);
 
   useEffect(() => {
     checkAuth();
+    checkForChallenge();
   }, []);
 
   useEffect(() => {
@@ -416,11 +419,40 @@ export default function DesembrouilleMoi() {
     try {
       const user = await base44.auth.me();
       setCurrentUser(user);
+      setSavedPlayerName(user?.pseudo || user?.full_name || null);
       setIsLoadingUser(false);
     } catch (error) {
       // Permettre l'accès en mode invité
       setCurrentUser(null);
       setIsLoadingUser(false);
+    }
+  };
+
+  const checkForChallenge = async () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const challengeShape = urlParams.get('challenge');
+    const challengeTime = urlParams.get('time');
+    const challengeDifficulty = urlParams.get('difficulty');
+    const sender = urlParams.get('sender');
+
+    if (challengeShape && challengeTime && challengeDifficulty) {
+      setChallengeMessage(`${sender || 'Un ami'} a réalisé ce dessin en ${challengeTime}s... dis-moi si tu as fait mieux ! 🎯`);
+      
+      // Charger le dessin correspondant
+      try {
+        const shapes = await base44.entities.CustomShape.filter({ name: challengeShape });
+        if (shapes.length > 0) {
+          setViewMode('game');
+          startNewGame(shapes[0], challengeDifficulty);
+        }
+      } catch (error) {
+        // Utiliser les fallback shapes si offline
+        const fallbackShape = FALLBACK_SHAPES.find(s => s.name === challengeShape);
+        if (fallbackShape) {
+          setViewMode('game');
+          startNewGame(fallbackShape, challengeDifficulty);
+        }
+      }
     }
   };
 
@@ -736,6 +768,7 @@ export default function DesembrouilleMoi() {
     if (!pendingScoreData) return;
     
     const playerName = playerNameInput.trim() || 'anonyme';
+    setSavedPlayerName(playerName); // Sauvegarder pour le partage
     
     try {
       await base44.entities.GameScore.create({
@@ -1268,6 +1301,18 @@ export default function DesembrouilleMoi() {
 
                       {gameState === 'playing' && (
                         <motion.div key="playing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4 pb-20">
+                          {challengeMessage && !isGameWon && (
+                            <motion.div 
+                              initial={{ opacity: 0, y: -10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              className="p-4 bg-gradient-to-r from-orange-100 to-yellow-100 border-2 border-orange-400 rounded-lg text-center"
+                            >
+                              <p className="text-lg font-bold text-orange-900">
+                                {challengeMessage}
+                              </p>
+                            </motion.div>
+                          )}
+
                           {!isGameWon && (
                                               <motion.div key="game-info" className="flex justify-center items-center gap-4 p-3 bg-slate-50 rounded-lg">
                                                 <div className="flex items-center gap-2">
@@ -1457,6 +1502,7 @@ export default function DesembrouilleMoi() {
                                     previousRecordHolder={pendingScoreData?.previousRecordHolder}
                                     isRotationChallenge={rotationChallenge !== null}
                                     rotationDirection={rotationChallenge}
+                                    playerName={savedPlayerName}
                                     onGoToCommunity={() => {
                                       setIsGameWon(false);
                                       setRotationChallenge(null);
