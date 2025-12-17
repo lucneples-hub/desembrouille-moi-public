@@ -539,10 +539,18 @@ export default function DesembrouilleMoi() {
 
     // La logique des numéros visibles est supprimée (was 'visibleNumbers')
 
-    const scrambled = scramblePoints(original);
+    let scrambled = scramblePoints(original);
+    let precision = calculateShapeSimilarity(original, scrambled) * 100;
+    
+    // Remélanger si la précision de départ est trop élevée
+    while (precision > 75) {
+      scrambled = scramblePoints(original);
+      precision = calculateShapeSimilarity(original, scrambled) * 100;
+    }
+    
     setScrambledPoints(scrambled);
     setPlayerPoints([...scrambled]);
-    setCurrentPrecision(Math.round(calculateShapeSimilarity(original, scrambled) * 100));
+    setCurrentPrecision(Math.round(precision));
     setFrozenPoints([]); // Reset frozen points
     setFrozenPrecision(0); // Reset frozen precision
     setRotationChallenge(null); // Reset rotation challenge
