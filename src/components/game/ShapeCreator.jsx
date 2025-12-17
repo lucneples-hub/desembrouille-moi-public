@@ -18,7 +18,8 @@ import {
   ArrowLeft,
   Lightbulb,
   Undo2,
-  HardDrive
+  HardDrive,
+  Droplet
 } from 'lucide-react';
 import LocalShapesManager from './LocalShapesManager';
 
@@ -27,6 +28,8 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const [connections, setConnections] = useState([]);
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [connectingMode, setConnectingMode] = useState(false);
+  const [fillMode, setFillMode] = useState(false);
+  const [filledAreas, setFilledAreas] = useState([]);
   const [shapeName, setShapeName] = useState('');
   const [difficulty, setDifficulty] = useState('moyen');
   const [instructions, setInstructions] = useState('');
@@ -77,6 +80,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
       id: `local-${Date.now()}`,
       name: shapeName.trim(),
       points: points,
+      filledAreas: filledAreas,
       difficulty: difficulty,
       instructions: instructions.trim() || undefined,
       created_date: new Date().toISOString()
@@ -108,6 +112,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const editLocalShape = (index) => {
     const shape = localShapes[index];
     setPoints(shape.points);
+    setFilledAreas(shape.filledAreas || []);
     setShapeName(shape.name);
     setDifficulty(shape.difficulty || 'moyen');
     setInstructions(shape.instructions || '');
@@ -141,8 +146,16 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     setConnectingMode(false);
   };
 
+  const handleCanvasClick = (e) => {
+    if (fillMode) {
+      handleFillClick(e);
+    } else {
+      addPoint(e);
+    }
+  };
+
   const addPoint = useCallback((e) => {
-    if (isPreviewMode || connectingMode || points.length >= 25) return;
+    if (isPreviewMode || connectingMode || fillMode || points.length >= 25) return;
     
     const svg = svgRef.current;
     const rect = svg.getBoundingClientRect();
@@ -163,7 +176,86 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     
     saveToHistory(points);
     setPoints(prev => [...prev, newPoint]);
-  }, [isPreviewMode, connectingMode, points]);
+  }, [isPreviewMode, connectingMode, fillMode, points]);
+
+  const isPointInPolygon = (point, polygon) => {
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const xi = polygon[i].x, yi = polygon[i].y;
+      const xj = polygon[j].x, yj = polygon[j].y;
+      
+      const intersect = ((yi > point.y) !== (yj > point.y))
+        && (point.x < (xj - xi) * (point.y - yi) / (yj - yi) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  };
+
+  const findClosedPaths = () => {
+    const paths = [];
+    const visited = new Set();
+    
+    const dfs = (current, target, path, visitedInPath) => {
+      if (path.length > 2 && current === target) {
+        return [path];
+      }
+      if (path.length > 10) return [];
+      
+      const results = [];
+      const currentPoint = points[current];
+      
+      for (const next of currentPoint.connections || []) {
+        if (visitedInPath.has(next) && next !== target) continue;
+        if (path.length > 0 && next === path[0] && path.length >= 3) {
+          results.push([...path, next]);
+        } else if (!visitedInPath.has(next)) {
+          const newVisited = new Set(visitedInPath);
+          newVisited.add(next);
+          results.push(...dfs(next, target, [...path, next], newVisited));
+        }
+      }
+      return results;
+    };
+    
+    for (let i = 0; i < points.length; i++) {
+      const foundPaths = dfs(i, i, [i], new Set([i]));
+      for (const path of foundPaths) {
+        const pathKey = [...path].sort().join(',');
+        if (!visited.has(pathKey) && path.length >= 4) {
+          visited.add(pathKey);
+          paths.push(path.slice(0, -1));
+        }
+      }
+    }
+    
+    return paths;
+  };
+
+  const handleFillClick = (e) => {
+    const svg = svgRef.current;
+    const rect = svg.getBoundingClientRect();
+    const clickPoint = {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+    
+    const closedPaths = findClosedPaths();
+    
+    for (const path of closedPaths) {
+      const polygon = path.map(idx => points[idx]);
+      if (isPointInPolygon(clickPoint, polygon)) {
+        const pathKey = path.join(',');
+        const existingIndex = filledAreas.findIndex(area => area.path.join(',') === pathKey);
+        
+        if (existingIndex >= 0) {
+          setFilledAreas(prev => prev.filter((_, i) => i !== existingIndex));
+        } else {
+          setFilledAreas(prev => [...prev, { path, color: '#94a3b8' }]);
+        }
+        return;
+      }
+    }
+  };
 
   const removePoint = (index) => {
     saveToHistory(points);
@@ -276,6 +368,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
       await base44.entities.CustomShape.create({
         name: shapeName.trim(),
         points: points,
+        filledAreas: filledAreas,
         difficulty: difficulty,
         instructions: instructions.trim() || undefined,
         creator_name: creatorName,
@@ -285,10 +378,12 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
       
       // Réinitialiser le formulaire
       setPoints([]);
+      setFilledAreas([]);
       setShapeName('');
       setInstructions('');
       setSelectedPoint(null);
       setConnectingMode(false);
+      setFillMode(false);
       setHistory([]);
       clearBackgroundImage();
 
@@ -367,7 +462,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   width="400"
                   height="400"
                   className="border-2 border-slate-300 rounded-xl bg-orange-200 shadow-inner cursor-crosshair"
-                  onClick={addPoint}
+                  onClick={handleCanvasClick}
                   >
                   {/* Image de fond */}
                   {backgroundImage && (
@@ -412,6 +507,21 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                       />
                     ))}
                   </g>
+
+                  {/* Zones remplies */}
+                  {filledAreas.map((area, areaIndex) => {
+                    const pathPoints = area.path.map(idx => points[idx]);
+                    const pathD = pathPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
+                    return (
+                      <path
+                        key={`fill-${areaIndex}`}
+                        d={pathD}
+                        fill={area.color}
+                        opacity="0.6"
+                        className="pointer-events-none"
+                      />
+                    );
+                  })}
 
                   {/* Lignes de connexion */}
                   <AnimatePresence>
@@ -503,12 +613,26 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                       size="sm"
                       onClick={() => {
                         setConnectingMode(!connectingMode);
-                        setCurvesMode(false);
+                        setFillMode(false);
                       }}
                       disabled={points.length < 2}
                     >
                       <Link className="w-4 h-4 mr-2" />
                       {connectingMode ? 'Arrêter connexion' : 'Connecter points'}
+                    </Button>
+
+                    <Button
+                      variant={fillMode ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => {
+                        setFillMode(!fillMode);
+                        setConnectingMode(false);
+                      }}
+                      disabled={points.length < 3}
+                      className={fillMode ? "bg-blue-600 hover:bg-blue-700" : ""}
+                    >
+                      <Droplet className="w-4 h-4 mr-2" />
+                      Remplir
                     </Button>
 
                     <Button
@@ -537,9 +661,11 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   <p className="text-sm text-slate-500">
                     {connectingMode 
                       ? "Cliquez sur deux points pour les connecter" 
-                      : points.length >= 25
-                        ? "Maximum 25 points atteint"
-                        : `Cliquez pour ajouter des points (${points.length}/25)`}
+                      : fillMode
+                        ? "Cliquez dans une zone fermée pour la remplir/vider"
+                        : points.length >= 25
+                          ? "Maximum 25 points atteint"
+                          : `Cliquez pour ajouter des points (${points.length}/25)`}
                   </p>
                 </div>
               )}
@@ -559,6 +685,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
             <CardContent className="space-y-3 text-sm text-slate-600">
               <div>• Cliquez sur le canvas pour ajouter des points</div>
               <div>• Utilisez "Connecter points" pour relier les points</div>
+              <div>• Utilisez "Remplir" pour griser des zones fermées</div>
               <div>• Minimum 3 points et au moins 1 connexion</div>
               <div>• Utilisez "Aperçu" pour voir le résultat final</div>
             </CardContent>
