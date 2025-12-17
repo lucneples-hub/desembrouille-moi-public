@@ -192,100 +192,87 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   };
 
   const findClosedPaths = () => {
-    const paths = [];
-    const visitedCycles = new Set();
+    // Algorithme simple: pour chaque ensemble de 3+ points connectés en cycle
+    const cycles = [];
+    const visited = new Set();
     
-    // Pour chaque arête, on va suivre le chemin en tournant toujours à droite
-    for (let i = 0; i < points.length; i++) {
-      const point = points[i];
-      if (!point.connections) continue;
+    function exploreCycle(start, current, path, parentEdges) {
+      if (current === start && path.length >= 3) {
+        const sortedPath = [...path].sort((a, b) => a - b).join(',');
+        if (!visited.has(sortedPath)) {
+          visited.add(sortedPath);
+          cycles.push([...path]);
+        }
+        return;
+      }
       
-      for (const neighbor of point.connections) {
-        // Commencer un cycle depuis cette arête (i -> neighbor)
-        const cycle = [i, neighbor];
-        let current = neighbor;
-        let previous = i;
+      if (path.length > 10) return; // Éviter les cycles trop longs
+      
+      const currentPoint = points[current];
+      if (!currentPoint.connections) return;
+      
+      for (const neighbor of currentPoint.connections) {
+        const edgeKey = `${Math.min(current, neighbor)}-${Math.max(current, neighbor)}`;
         
-        // Suivre le cycle en tournant toujours à droite
-        for (let step = 0; step < 20; step++) {
-          const currentPoint = points[current];
-          if (!currentPoint.connections || currentPoint.connections.length === 0) break;
-          
-          // Trouver le prochain point en tournant à droite
-          const incomingAngle = Math.atan2(
-            currentPoint.y - points[previous].y,
-            currentPoint.x - points[previous].x
-          );
-          
-          let bestNext = null;
-          let bestAngle = Infinity;
-          
-          for (const next of currentPoint.connections) {
-            if (next === previous) continue;
-            
-            const outgoingAngle = Math.atan2(
-              points[next].y - currentPoint.y,
-              points[next].x - currentPoint.x
-            );
-            
-            // Angle de rotation (positif = gauche, négatif = droite)
-            let turnAngle = outgoingAngle - incomingAngle;
-            // Normaliser entre -PI et PI
-            while (turnAngle > Math.PI) turnAngle -= 2 * Math.PI;
-            while (turnAngle < -Math.PI) turnAngle += 2 * Math.PI;
-            
-            // On cherche le plus petit angle (tourner le plus à droite)
-            if (turnAngle < bestAngle) {
-              bestAngle = turnAngle;
-              bestNext = next;
-            }
-          }
-          
-          if (bestNext === null) break;
-          
-          // Si on revient au début, on a trouvé un cycle
-          if (bestNext === i) {
-            if (cycle.length >= 3) {
-              // Créer une clé unique pour ce cycle (indépendante du point de départ)
-              const sortedCycle = [...cycle].sort((a, b) => a - b);
-              const cycleKey = sortedCycle.join(',');
-              
-              if (!visitedCycles.has(cycleKey)) {
-                visitedCycles.add(cycleKey);
-                paths.push([...cycle]);
-              }
-            }
-            break;
-          }
-          
-          // Vérifier qu'on ne boucle pas sur nous-mêmes
-          if (cycle.includes(bestNext)) break;
-          
-          cycle.push(bestNext);
-          previous = current;
-          current = bestNext;
+        if (neighbor === start && path.length >= 3) {
+          exploreCycle(start, neighbor, path, parentEdges);
+        } else if (!path.includes(neighbor) && !parentEdges.has(edgeKey)) {
+          const newEdges = new Set(parentEdges);
+          newEdges.add(edgeKey);
+          exploreCycle(start, neighbor, [...path, neighbor], newEdges);
         }
       }
     }
     
-    return paths;
+    // Explorer depuis chaque point
+    for (let i = 0; i < points.length; i++) {
+      exploreCycle(i, i, [i], new Set());
+    }
+    
+    // Trier les cycles par taille (du plus petit au plus grand) pour traiter les petites zones en premier
+    cycles.sort((a, b) => {
+      const areaA = calculatePolygonArea(a.map(idx => points[idx]));
+      const areaB = calculatePolygonArea(b.map(idx => points[idx]));
+      return Math.abs(areaA) - Math.abs(areaB);
+    });
+    
+    return cycles;
+  };
+
+  const calculatePolygonArea = (polygon) => {
+    let area = 0;
+    for (let i = 0; i < polygon.length; i++) {
+      const j = (i + 1) % polygon.length;
+      area += polygon[i].x * polygon[j].y;
+      area -= polygon[j].x * polygon[i].y;
+    }
+    return area / 2;
   };
 
   const handleFillClick = (e) => {
     const svg = svgRef.current;
     const rect = svg.getBoundingClientRect();
+    
+    // Convertir les coordonnées du clic en coordonnées SVG
+    const scaleX = 400 / rect.width;
+    const scaleY = 400 / rect.height;
+    
     const clickPoint = {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
     };
     
     const closedPaths = findClosedPaths();
     
+    // Chercher le plus petit cycle qui contient le point cliqué
     for (const path of closedPaths) {
       const polygon = path.map(idx => points[idx]);
       if (isPointInPolygon(clickPoint, polygon)) {
-        const pathKey = path.join(',');
-        const existingIndex = filledAreas.findIndex(area => area.path.join(',') === pathKey);
+        const pathKey = [...path].sort((a, b) => a - b).join(',');
+        const existingIndex = filledAreas.findIndex(area => {
+          const areaKey = [...area.path].sort((a, b) => a - b).join(',');
+          return areaKey === pathKey;
+        });
         
         if (existingIndex >= 0) {
           setFilledAreas(prev => prev.filter((_, i) => i !== existingIndex));
