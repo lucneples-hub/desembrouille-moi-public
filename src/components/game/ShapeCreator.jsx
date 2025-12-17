@@ -29,6 +29,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const [connectingMode, setConnectingMode] = useState(false);
   const [curvesMode, setCurvesMode] = useState(false);
   const [selectedConnection, setSelectedConnection] = useState(null); // {from: index, to: index}
+  const [draggingCurve, setDraggingCurve] = useState(null); // {from, to, startY}
   const [shapeName, setShapeName] = useState('');
   const [difficulty, setDifficulty] = useState('moyen');
   const [instructions, setInstructions] = useState('');
@@ -264,24 +265,60 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     }));
   };
 
-  const handleLineClick = (e, fromIndex, toIndex) => {
-    e.stopPropagation();
+  const handleLineMouseDown = (e, fromIndex, toIndex) => {
     if (!curvesMode) return;
+    e.stopPropagation();
     
-    saveToHistory(points);
-    const currentCurve = points[fromIndex].curveTypes?.[toIndex];
-    let newCurve = null;
+    const svg = svgRef.current;
+    const rect = svg.getBoundingClientRect();
+    const startY = e.clientY - rect.top;
     
-    if (!currentCurve) {
-      newCurve = 'convex';
-    } else if (currentCurve === 'convex') {
-      newCurve = 'concave';
-    } else {
-      newCurve = null;
-    }
-    
-    setCurveType(fromIndex, toIndex, newCurve);
+    setDraggingCurve({ from: fromIndex, to: toIndex, startY });
   };
+
+  const handleLineMouseMove = useCallback((e) => {
+    if (!draggingCurve) return;
+    
+    const svg = svgRef.current;
+    const rect = svg.getBoundingClientRect();
+    const currentY = e.clientY - rect.top;
+    const deltaY = currentY - draggingCurve.startY;
+    
+    // Définir le type de courbe selon la direction et l'amplitude du mouvement
+    let newCurve = null;
+    if (Math.abs(deltaY) > 10) {
+      newCurve = deltaY > 0 ? 'concave' : 'convex';
+      
+      // Appliquer la courbe immédiatement
+      setPoints(prev => prev.map((point, i) => {
+        if (i === draggingCurve.from) {
+          return {
+            ...point,
+            curveTypes: { ...point.curveTypes, [draggingCurve.to]: newCurve }
+          };
+        }
+        return point;
+      }));
+    }
+  }, [draggingCurve]);
+
+  const handleLineMouseUp = useCallback(() => {
+    if (draggingCurve) {
+      saveToHistory(points);
+      setDraggingCurve(null);
+    }
+  }, [draggingCurve, points]);
+
+  useEffect(() => {
+    if (draggingCurve) {
+      document.addEventListener('mousemove', handleLineMouseMove);
+      document.addEventListener('mouseup', handleLineMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleLineMouseMove);
+        document.removeEventListener('mouseup', handleLineMouseUp);
+      };
+    }
+  }, [draggingCurve, handleLineMouseMove, handleLineMouseUp]);
 
   const validateShape = () => {
     if (points.length < 3) return false;
@@ -476,11 +513,11 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                               key={`${index}-${connectedIndex}`}
                               d={`M ${point.x} ${point.y} Q ${controlX} ${controlY} ${targetPoint.x} ${targetPoint.y}`}
                               stroke={isPreviewMode ? "#60a5fa" : (curvesMode ? "#10b981" : "#475569")}
-                              strokeWidth={isPreviewMode ? "3" : (curvesMode ? "3" : "2")}
+                              strokeWidth={isPreviewMode ? "3" : (curvesMode ? "5" : "2")}
                               fill="none"
                               strokeLinecap="round"
-                              className={!isPreviewMode && curvesMode ? "cursor-pointer hover:stroke-emerald-600" : ""}
-                              onClick={(e) => !isPreviewMode && handleLineClick(e, index, connectedIndex)}
+                              className={!isPreviewMode && curvesMode ? "cursor-ns-resize hover:stroke-emerald-600" : ""}
+                              onMouseDown={(e) => !isPreviewMode && handleLineMouseDown(e, index, connectedIndex)}
                               initial={{ opacity: 0, pathLength: 0 }}
                               animate={{ opacity: 1, pathLength: 1 }}
                               exit={{ opacity: 0, pathLength: 0 }}
@@ -497,10 +534,10 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                             x2={targetPoint.x}
                             y2={targetPoint.y}
                             stroke={isPreviewMode ? "#60a5fa" : (curvesMode ? "#10b981" : "#475569")}
-                            strokeWidth={isPreviewMode ? "3" : (curvesMode ? "3" : "2")}
+                            strokeWidth={isPreviewMode ? "3" : (curvesMode ? "5" : "2")}
                             strokeLinecap="round"
-                            className={!isPreviewMode && curvesMode ? "cursor-pointer hover:stroke-emerald-600" : ""}
-                            onClick={(e) => !isPreviewMode && handleLineClick(e, index, connectedIndex)}
+                            className={!isPreviewMode && curvesMode ? "cursor-ns-resize hover:stroke-emerald-600" : ""}
+                            onMouseDown={(e) => !isPreviewMode && handleLineMouseDown(e, index, connectedIndex)}
                             initial={{ opacity: 0, pathLength: 0 }}
                             animate={{ opacity: 1, pathLength: 1 }}
                             exit={{ opacity: 0, pathLength: 0 }}
@@ -621,7 +658,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                     {connectingMode 
                       ? "Cliquez sur deux points pour les connecter" 
                       : curvesMode
-                        ? "Cliquez sur un segment pour le transformer en courbe"
+                        ? "Tirez un segment vers le haut ou le bas pour créer une courbe"
                         : points.length >= 25
                           ? "Maximum 25 points atteint"
                           : `Cliquez pour ajouter des points (${points.length}/25)`}
