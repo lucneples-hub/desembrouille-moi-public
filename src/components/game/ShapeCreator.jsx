@@ -654,12 +654,12 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                       onClick={() => {
                         setFillMode(!fillMode);
                         setConnectingMode(false);
+                        setSelectedPoint(null);
                       }}
                       disabled={points.length < 3}
-                      className={fillMode ? "bg-blue-600 hover:bg-blue-700" : ""}
                     >
                       <Droplet className="w-4 h-4 mr-2" />
-                      Remplir
+                      {fillMode ? 'Arrêter remplissage' : 'Remplir'}
                     </Button>
 
                     <Button
