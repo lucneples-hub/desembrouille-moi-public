@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -166,7 +166,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     
     saveToHistory(points);
     setPoints(prev => [...prev, newPoint]);
-  }, [isPreviewMode, connectingMode, points]);
+  }, [isPreviewMode, connectingMode, curvesMode, points]);
 
   const removePoint = (index) => {
     saveToHistory(points);
