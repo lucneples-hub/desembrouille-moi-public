@@ -27,6 +27,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const [connections, setConnections] = useState([]);
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [connectingMode, setConnectingMode] = useState(false);
+  const [curvesMode, setCurvesMode] = useState(false);
   const [selectedConnection, setSelectedConnection] = useState(null); // {from: index, to: index}
   const [shapeName, setShapeName] = useState('');
   const [difficulty, setDifficulty] = useState('moyen');
@@ -143,7 +144,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   };
 
   const addPoint = useCallback((e) => {
-    if (isPreviewMode || connectingMode || points.length >= 25) return;
+    if (isPreviewMode || connectingMode || curvesMode || points.length >= 25) return;
     
     const svg = svgRef.current;
     const rect = svg.getBoundingClientRect();
@@ -265,9 +266,21 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
 
   const handleLineClick = (e, fromIndex, toIndex) => {
     e.stopPropagation();
-    setSelectedConnection({ from: fromIndex, to: toIndex });
-    setSelectedPoint(null);
-    setConnectingMode(false);
+    if (!curvesMode) return;
+    
+    saveToHistory(points);
+    const currentCurve = points[fromIndex].curveTypes?.[toIndex];
+    let newCurve = null;
+    
+    if (!currentCurve) {
+      newCurve = 'convex';
+    } else if (currentCurve === 'convex') {
+      newCurve = 'concave';
+    } else {
+      newCurve = null;
+    }
+    
+    setCurveType(fromIndex, toIndex, newCurve);
   };
 
   const validateShape = () => {
@@ -462,38 +475,38 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                             <motion.path
                               key={`${index}-${connectedIndex}`}
                               d={`M ${point.x} ${point.y} Q ${controlX} ${controlY} ${targetPoint.x} ${targetPoint.y}`}
-                              stroke={isSelected ? "#ef4444" : (isPreviewMode ? "#60a5fa" : "#475569")}
-                              strokeWidth={isSelected ? "4" : (isPreviewMode ? "3" : "2")}
+                              stroke={isPreviewMode ? "#60a5fa" : (curvesMode ? "#10b981" : "#475569")}
+                              strokeWidth={isPreviewMode ? "3" : (curvesMode ? "3" : "2")}
                               fill="none"
                               strokeLinecap="round"
-                              className={!isPreviewMode ? "cursor-pointer hover:stroke-blue-500" : ""}
+                              className={!isPreviewMode && curvesMode ? "cursor-pointer hover:stroke-emerald-600" : ""}
                               onClick={(e) => !isPreviewMode && handleLineClick(e, index, connectedIndex)}
                               initial={{ opacity: 0, pathLength: 0 }}
                               animate={{ opacity: 1, pathLength: 1 }}
                               exit={{ opacity: 0, pathLength: 0 }}
                               transition={{ duration: 0.3 }}
                             />
-                          );
-                        }
-                        
-                        return (
-                          <motion.line
+                            );
+                            }
+
+                            return (
+                            <motion.line
                             key={`${index}-${connectedIndex}`}
                             x1={point.x}
                             y1={point.y}
                             x2={targetPoint.x}
                             y2={targetPoint.y}
-                            stroke={isSelected ? "#ef4444" : (isPreviewMode ? "#60a5fa" : "#475569")}
-                            strokeWidth={isSelected ? "4" : (isPreviewMode ? "3" : "2")}
+                            stroke={isPreviewMode ? "#60a5fa" : (curvesMode ? "#10b981" : "#475569")}
+                            strokeWidth={isPreviewMode ? "3" : (curvesMode ? "3" : "2")}
                             strokeLinecap="round"
-                            className={!isPreviewMode ? "cursor-pointer hover:stroke-blue-500" : ""}
+                            className={!isPreviewMode && curvesMode ? "cursor-pointer hover:stroke-emerald-600" : ""}
                             onClick={(e) => !isPreviewMode && handleLineClick(e, index, connectedIndex)}
                             initial={{ opacity: 0, pathLength: 0 }}
                             animate={{ opacity: 1, pathLength: 1 }}
                             exit={{ opacity: 0, pathLength: 0 }}
                             transition={{ duration: 0.3 }}
-                          />
-                        );
+                            />
+                            );
                       })
                     )}
                   </AnimatePresence>
@@ -559,11 +572,27 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                     <Button
                       variant={connectingMode ? "default" : "outline"}
                       size="sm"
-                      onClick={() => setConnectingMode(!connectingMode)}
+                      onClick={() => {
+                        setConnectingMode(!connectingMode);
+                        setCurvesMode(false);
+                      }}
                       disabled={points.length < 2}
                     >
                       <Link className="w-4 h-4 mr-2" />
                       {connectingMode ? 'Arrêter connexion' : 'Connecter points'}
+                    </Button>
+                    <Button
+                      variant={curvesMode ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => {
+                        setCurvesMode(!curvesMode);
+                        setConnectingMode(false);
+                        setSelectedPoint(null);
+                      }}
+                      disabled={points.length < 2}
+                      className={curvesMode ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+                    >
+                      ⌒ Courbes
                     </Button>
                     <Button
                       variant="outline"
@@ -591,9 +620,11 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   <p className="text-sm text-slate-500">
                     {connectingMode 
                       ? "Cliquez sur deux points pour les connecter" 
-                      : points.length >= 25
-                        ? "Maximum 25 points atteint"
-                        : `Cliquez pour ajouter des points (${points.length}/25)`}
+                      : curvesMode
+                        ? "Cliquez sur un segment pour le transformer en courbe"
+                        : points.length >= 25
+                          ? "Maximum 25 points atteint"
+                          : `Cliquez pour ajouter des points (${points.length}/25)`}
                   </p>
                 </div>
               )}
@@ -619,61 +650,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
             </CardContent>
           </Card>
 
-{selectedConnection && !isPreviewMode && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Segment {selectedConnection.from + 1} ↔ {selectedConnection.to + 1}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="text-sm mb-2">Type de ligne:</div>
-                <div className="flex flex-col gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setCurveType(selectedConnection.from, selectedConnection.to, null);
-                      setSelectedConnection(null);
-                    }}
-                    className="w-full"
-                  >
-                    ━ Droite
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setCurveType(selectedConnection.from, selectedConnection.to, 'convex');
-                      setSelectedConnection(null);
-                    }}
-                    className="w-full"
-                  >
-                    ⌒ Courbe Convexe
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setCurveType(selectedConnection.from, selectedConnection.to, 'concave');
-                      setSelectedConnection(null);
-                    }}
-                    className="w-full"
-                  >
-                    ⌣ Courbe Concave
-                  </Button>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setSelectedConnection(null)}
-                  className="w-full"
-                >
-                  Annuler
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-
-          {selectedPoint !== null && !isPreviewMode && (
+{selectedPoint !== null && !isPreviewMode && (
             <Card>
               <CardHeader>
                 <CardTitle>Point {selectedPoint + 1}</CardTitle>
