@@ -1442,7 +1442,14 @@ export default function DesembrouilleMoi() {
                                           )}
 
                           {!isGameWon && (
-                                                            <div className="flex justify-center items-center my-2">
+                                                            <div className="flex justify-center items-center gap-4 my-2">
+                                                              <button
+                                                                onClick={resetLevel}
+                                                                className="bg-white/90 hover:bg-red-50 border border-slate-300 rounded-full p-2 shadow-md transition-all hover:border-red-300"
+                                                                title="Recommencer"
+                                                              >
+                                                                <RotateCcw className="w-5 h-5 text-slate-700 hover:text-red-600" />
+                                                              </button>
                                                               <button
                                                                 onClick={() => setShowShapeInstructions(true)}
                                                                 className={`${currentShape?.instructions ? 'text-red-600 hover:text-red-700' : 'text-gray-400 hover:text-gray-500'} transition-colors`}
@@ -1450,36 +1457,27 @@ export default function DesembrouilleMoi() {
                                                               >
                                                                 <Info className="w-5 h-5" />
                                                               </button>
+                                                              <button
+                                                                onClick={handleReview}
+                                                                className="bg-white/90 hover:bg-blue-50 border border-slate-300 rounded-full p-2 shadow-md transition-all hover:border-blue-300"
+                                                                title="Revoir"
+                                                              >
+                                                                <Eye className="w-5 h-5 text-slate-700 hover:text-blue-600" />
+                                                              </button>
                                                             </div>
                                                            )}
 
-                          <div className="w-full max-w-[400px] mx-auto relative mb-4">
-                            {!isGameWon && (
-                              <>
-                                <button
-                                  onClick={resetLevel}
-                                  className="absolute top-2 left-2 z-10 bg-white/90 hover:bg-red-50 border border-slate-300 rounded-full p-2 shadow-md transition-all hover:border-red-300"
-                                >
-                                  <RotateCcw className="w-5 h-5 text-slate-700 hover:text-red-600" />
-                                </button>
-                                <button
-                                  onClick={handleReview}
-                                  className="absolute top-2 right-2 z-10 bg-white/90 hover:bg-blue-50 border border-slate-300 rounded-full p-2 shadow-md transition-all hover:border-blue-300"
-                                >
-                                  <Eye className="w-5 h-5 text-slate-700 hover:text-blue-600" />
-                                </button>
-                              </>
-                            )}
-                            <GameCanvas
-                              points={isReviewing ? originalPoints : (isGameWon ? frozenPoints : playerPoints)}
-                              isPreview={isReviewing}
-                              onPointMove={handlePointMove}
-                              isLocked={isGameWon}
-                              difficulty={playerDifficulty}
-                              width={CANVAS_SIZE}
-                              height={CANVAS_SIZE}
-                            />
-                          </div>
+                                                          <div className="w-full max-w-[400px] mx-auto mb-4">
+                                                            <GameCanvas
+                                                              points={isReviewing ? originalPoints : (isGameWon ? frozenPoints : playerPoints)}
+                                                              isPreview={isReviewing}
+                                                              onPointMove={handlePointMove}
+                                                              isLocked={isGameWon}
+                                                              difficulty={playerDifficulty}
+                                                              width={CANVAS_SIZE}
+                                                              height={CANVAS_SIZE}
+                                                            />
+                                                          </div>
 
                           {/* Barre de progression fixée en bas */}
                           {!isGameWon && (
