@@ -195,35 +195,74 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     const paths = [];
     const visited = new Set();
     
-    const dfs = (current, target, path, visitedInPath) => {
-      if (path.length > 2 && current === target) {
-        return [path];
-      }
-      if (path.length > 10) return [];
+    // Pour chaque point, on essaie de trouver des cycles en suivant les connexions dans l'ordre géométrique
+    for (let startIdx = 0; startIdx < points.length; startIdx++) {
+      const startPoint = points[startIdx];
+      if (!startPoint.connections || startPoint.connections.length < 2) continue;
       
-      const results = [];
-      const currentPoint = points[current];
-      
-      for (const next of currentPoint.connections || []) {
-        if (visitedInPath.has(next) && next !== target) continue;
-        if (path.length > 0 && next === path[0] && path.length >= 3) {
-          results.push([...path, next]);
-        } else if (!visitedInPath.has(next)) {
-          const newVisited = new Set(visitedInPath);
-          newVisited.add(next);
-          results.push(...dfs(next, target, [...path, next], newVisited));
+      // Pour chaque voisin du point de départ
+      for (const firstNeighbor of startPoint.connections) {
+        const path = [startIdx, firstNeighbor];
+        const usedEdges = new Set([`${startIdx}-${firstNeighbor}`]);
+        
+        let current = firstNeighbor;
+        let previous = startIdx;
+        let foundCycle = false;
+        
+        // Suivre le chemin en choisissant toujours le voisin le plus à droite (angle le plus grand)
+        while (path.length < 15) {
+          const currentPoint = points[current];
+          if (!currentPoint.connections || currentPoint.connections.length === 0) break;
+          
+          // Calculer l'angle de chaque voisin par rapport à la direction précédente
+          const prevVector = {
+            x: currentPoint.x - points[previous].x,
+            y: currentPoint.y - points[previous].y
+          };
+          
+          let bestNext = null;
+          let bestAngle = -Infinity;
+          
+          for (const neighbor of currentPoint.connections) {
+            if (neighbor === previous) continue;
+            const edgeKey = `${Math.min(current, neighbor)}-${Math.max(current, neighbor)}`;
+            if (usedEdges.has(edgeKey) && neighbor !== startIdx) continue;
+            
+            const nextVector = {
+              x: points[neighbor].x - currentPoint.x,
+              y: points[neighbor].y - currentPoint.y
+            };
+            
+            // Calculer l'angle entre les deux vecteurs (sens horaire)
+            const angle = Math.atan2(nextVector.y, nextVector.x) - Math.atan2(prevVector.y, prevVector.x);
+            const normalizedAngle = ((angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            
+            if (normalizedAngle > bestAngle) {
+              bestAngle = normalizedAngle;
+              bestNext = neighbor;
+            }
+          }
+          
+          if (bestNext === null) break;
+          
+          if (bestNext === startIdx && path.length >= 3) {
+            foundCycle = true;
+            break;
+          }
+          
+          const edgeKey = `${Math.min(current, bestNext)}-${Math.max(current, bestNext)}`;
+          usedEdges.add(edgeKey);
+          path.push(bestNext);
+          previous = current;
+          current = bestNext;
         }
-      }
-      return results;
-    };
-    
-    for (let i = 0; i < points.length; i++) {
-      const foundPaths = dfs(i, i, [i], new Set([i]));
-      for (const path of foundPaths) {
-        const pathKey = [...path].sort().join(',');
-        if (!visited.has(pathKey) && path.length >= 4) {
-          visited.add(pathKey);
-          paths.push(path.slice(0, -1));
+        
+        if (foundCycle) {
+          const pathKey = [...path].sort().join(',');
+          if (!visited.has(pathKey)) {
+            visited.add(pathKey);
+            paths.push(path);
+          }
         }
       }
     }
