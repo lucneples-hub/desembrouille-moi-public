@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { base44 } from '@/api/base44Client';
-import { Play, Eye, Trash2, WifiOff } from 'lucide-react';
+import { Play, Eye, Trash2, WifiOff, Target } from 'lucide-react';
 import ShapeLeaderboard from './ShapeLeaderboard';
 import ShapeComments from './ShapeComments';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -101,6 +101,21 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
     }
   };
 
+  const handleThresholdChange = async (shapeId, newThreshold) => {
+    if (isOffline) return;
+    try {
+      await base44.entities.CustomShape.update(shapeId, {
+        threshold: newThreshold
+      });
+      setShapes(prev => prev.map(shape =>
+        shape.id === shapeId ? { ...shape, threshold: newThreshold } : shape
+      ));
+      setEditingThreshold(null);
+    } catch (error) {
+      alert("La mise à jour du seuil a échoué.");
+    }
+  };
+
   const handlePlayShape = async (shape) => {
     if (isOffline) {
       onShapeSelect(shape, playerDifficulty);
@@ -170,28 +185,6 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
                 >
                   {difficulty}
                 </Button>
-{thresholds && userRole && userRole === 'admin' && (
-                  <div className="text-xs mt-1 flex items-center justify-center gap-1 text-blue-600">
-                    <span>Seuil:</span>
-                    <input
-                      type="number"
-                      min="90"
-                      max="99"
-                      value={thresholds[difficulty]}
-                      onChange={(e) => {
-                        const newValue = parseInt(e.target.value) || 96;
-                        const clampedValue = Math.max(90, Math.min(99, newValue));
-                        onThresholdsChange({
-                          ...thresholds,
-                          [difficulty]: clampedValue
-                        });
-                      }}
-                      className="w-12 text-center border border-blue-400 rounded px-1 py-0.5 text-xs text-blue-600"
-                      disabled={isOffline}
-                    />
-                    <span>%</span>
-                  </div>
-                )}
               </div>
             ))}
           </div>
@@ -212,23 +205,66 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
                     <div className="text-xs text-slate-500 mt-1">par {shape.creator_name}</div>
                   </div>
                   {userRole === 'admin' && (
-                    <div className="flex justify-center gap-1 mt-2">
-                      {['facile', 'moyen', 'difficile'].map(d => (
+                    <div className="mt-2 space-y-1">
+                      <div className="flex justify-center gap-1">
+                        {['facile', 'moyen', 'difficile'].map(d => (
+                          <Button
+                            key={d}
+                            size="sm"
+                            variant={shape.suggested_difficulty === d ? 'default' : 'outline'}
+                            onClick={() => handleDifficultyChange(shape.id, d)}
+                            className={`h-6 w-8 text-xs rounded-full ${
+                              shape.suggested_difficulty === d
+                                ? 'bg-indigo-600 hover:bg-indigo-700'
+                                : 'border-slate-300'
+                            }`}
+                            disabled={isOffline}
+                          >
+                            {d.charAt(0).toUpperCase()}
+                          </Button>
+                        ))}
+                      </div>
+                      {editingThreshold === shape.id ? (
+                        <div className="flex justify-center items-center gap-1">
+                          <Input
+                            type="number"
+                            min="90"
+                            max="99"
+                            value={thresholdValue}
+                            onChange={(e) => setThresholdValue(Math.min(99, Math.max(90, parseInt(e.target.value) || 90)))}
+                            className="h-6 text-xs w-12 text-center p-1"
+                          />
+                          <span className="text-xs">%</span>
+                          <Button
+                            size="sm"
+                            className="h-6 text-xs px-2"
+                            onClick={() => handleThresholdChange(shape.id, thresholdValue)}
+                          >
+                            ✓
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-6 text-xs px-2"
+                            onClick={() => setEditingThreshold(null)}
+                          >
+                            ✕
+                          </Button>
+                        </div>
+                      ) : (
                         <Button
-                          key={d}
+                          variant="outline"
                           size="sm"
-                          variant={shape.suggested_difficulty === d ? 'default' : 'outline'}
-                          onClick={() => handleDifficultyChange(shape.id, d)}
-                          className={`h-6 w-8 text-xs rounded-full ${
-                            shape.suggested_difficulty === d
-                              ? 'bg-indigo-600 hover:bg-indigo-700'
-                              : 'border-slate-300'
-                          }`}
-                          disabled={isOffline}
+                          className="h-6 text-xs w-full"
+                          onClick={() => {
+                            setEditingThreshold(shape.id);
+                            setThresholdValue(shape.threshold || 96);
+                          }}
                         >
-                          {d.charAt(0).toUpperCase()}
+                          <Target className="w-3 h-3 mr-1" />
+                          {shape.threshold || 96}%
                         </Button>
-                      ))}
+                      )}
                     </div>
                   )}
                 </CardContent>
