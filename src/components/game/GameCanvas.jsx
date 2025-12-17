@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
 
 // La GameCanvas n'a plus besoin de originalPoints, tolerance, car la logique de validation est déportée
-export default function GameCanvas({ points, isPreview, onPointMove, isLocked, difficulty, width, height }) {
+export default function GameCanvas({ points, isPreview, onPointMove, isLocked, difficulty, width, height, filledAreas }) {
   const svgRef = useRef(null);
   const [dragState, setDragState] = useState({
     isDragging: false,
@@ -125,7 +125,21 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
           }}
           onContextMenu={(e) => e.preventDefault()}
         >
-          {/* Les zones cibles ne sont plus affichées car la validation est géométrique */}
+          {/* Zones remplies */}
+          {filledAreas && filledAreas.map((area, areaIndex) => {
+            const pathPoints = area.path.map(idx => points[idx]);
+            if (!pathPoints.every(p => p)) return null;
+            const pathD = pathPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
+            return (
+              <path
+                key={`fill-${areaIndex}`}
+                d={pathD}
+                fill={area.color || '#94a3b8'}
+                opacity="0.6"
+                className="pointer-events-none"
+              />
+            );
+          })}
 
           {/* Lignes entre points connectés */}
           {points.map((point, index) => {

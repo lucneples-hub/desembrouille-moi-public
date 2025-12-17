@@ -142,6 +142,19 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
 
   const renderShapePreview = (shape, size = 120) => (
     <svg width={size} height={size} viewBox="0 0 400 400" className="border border-slate-200 rounded-lg bg-slate-100">
+      {shape.filledAreas && shape.filledAreas.map((area, areaIndex) => {
+        const pathPoints = area.path.map(idx => shape.points[idx]);
+        if (!pathPoints.every(p => p)) return null;
+        const pathD = pathPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
+        return (
+          <path
+            key={`fill-${areaIndex}`}
+            d={pathD}
+            fill={area.color || '#94a3b8'}
+            opacity="0.6"
+          />
+        );
+      })}
       {shape.points.map((point, index) =>
         point.connections && point.connections.map(connectedIndex => {
           if (index > connectedIndex) return null;
@@ -353,6 +366,19 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
             <CardContent className="space-y-4">
               <div className="flex justify-center">
                 <svg width="300" height="300" viewBox="0 0 400 400" className="border-2 border-slate-200 rounded-lg bg-slate-100">
+                  {previewShape.filledAreas && previewShape.filledAreas.map((area, areaIndex) => {
+                    const pathPoints = area.path.map(idx => previewShape.points[idx]);
+                    if (!pathPoints.every(p => p)) return null;
+                    const pathD = pathPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
+                    return (
+                      <path
+                        key={`fill-${areaIndex}`}
+                        d={pathD}
+                        fill={area.color || '#94a3b8'}
+                        opacity="0.6"
+                      />
+                    );
+                  })}
                   {previewShape.points.map((point, index) =>
                     point.connections && point.connections.map(connectedIndex => {
                       if (index > connectedIndex) return null;

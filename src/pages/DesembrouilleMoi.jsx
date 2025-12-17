@@ -1414,9 +1414,9 @@ export default function DesembrouilleMoi() {
                         <motion.div key="preview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center space-y-4">
                           <div className="text-xl md:text-2xl font-bold text-slate-800 mb-4">Mémorise ce dessin !</div>
                           <div className="text-4xl md:text-6xl font-bold text-blue-600 mb-4">{previewTimer}</div>
-                          <GameCanvas points={originalPoints} isPreview={true} onPointMove={() => { }} width={CANVAS_SIZE} height={CANVAS_SIZE} />
+                          <GameCanvas points={originalPoints} isPreview={true} onPointMove={() => { }} width={CANVAS_SIZE} height={CANVAS_SIZE} filledAreas={currentShape?.filledAreas} />
                         </motion.div>
-                      )}
+                        )}
 
                       {gameState === 'playing' && (
                         <motion.div key="playing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4 pb-20">
@@ -1478,6 +1478,7 @@ export default function DesembrouilleMoi() {
                                                               difficulty={playerDifficulty}
                                                               width={CANVAS_SIZE}
                                                               height={CANVAS_SIZE}
+                                                              filledAreas={currentShape?.filledAreas}
                                                             />
                                                           </div>
 
