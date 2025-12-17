@@ -119,17 +119,20 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
   };
 
   const handlePlayShape = async (shape) => {
+    // Récupérer le shape mis à jour depuis l'état pour avoir le threshold correct
+    const updatedShape = shapes.find(s => s.id === shape.id) || shape;
+    
     if (isOffline) {
-      onShapeSelect(shape, playerDifficulty);
+      onShapeSelect(updatedShape, playerDifficulty);
       return;
     }
     try {
-      await base44.entities.CustomShape.update(shape.id, {
-        plays_count: (shape.plays_count || 0) + 1
+      await base44.entities.CustomShape.update(updatedShape.id, {
+        plays_count: (updatedShape.plays_count || 0) + 1
       });
-      onShapeSelect(shape, playerDifficulty); 
+      onShapeSelect(updatedShape, playerDifficulty); 
     } catch (error) {
-      onShapeSelect(shape, playerDifficulty);
+      onShapeSelect(updatedShape, playerDifficulty);
     }
   };
 
