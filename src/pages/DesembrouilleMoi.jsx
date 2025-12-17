@@ -614,6 +614,8 @@ export default function DesembrouilleMoi() {
         ...point,
         x: Math.max(15, Math.min(385, newX)),
         y: Math.max(15, Math.min(385, newY)),
+        connections: point.connections || [],
+        curveTypes: point.curveTypes || {}
       };
     });
   };
