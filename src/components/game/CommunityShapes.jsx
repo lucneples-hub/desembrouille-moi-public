@@ -350,10 +350,43 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
               <div className="flex justify-center">
                 <svg width="300" height="300" viewBox="0 0 400 400" className="border-2 border-slate-200 rounded-lg bg-slate-100">
                   {previewShape.points.map((point, index) =>
-                    point.connections && point.connections.map(connectedIndex => (
-                      <line key={`${index}-${connectedIndex}`} x1={point.x} y1={point.y} x2={(previewShape.points[connectedIndex] && previewShape.points[connectedIndex].x) || 0} y2={(previewShape.points[connectedIndex] && previewShape.points[connectedIndex].y) || 0}
-                        stroke="#3b82f6" strokeWidth="3" strokeLinecap="round" />
-                    ))
+                    point.connections && point.connections.map(connectedIndex => {
+                      if (index > connectedIndex) return null;
+                      const targetPoint = previewShape.points[connectedIndex];
+                      if (!targetPoint) return null;
+
+                      const curveType = point.curveTypes?.[connectedIndex];
+
+                      if (curveType === 'convex' || curveType === 'concave') {
+                        const midX = (point.x + targetPoint.x) / 2;
+                        const midY = (point.y + targetPoint.y) / 2;
+                        const dx = targetPoint.x - point.x;
+                        const dy = targetPoint.y - point.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        const offset = distance * 0.3;
+                        const perpX = -dy / distance;
+                        const perpY = dx / distance;
+                        const direction = curveType === 'convex' ? 1 : -1;
+                        const controlX = midX + perpX * offset * direction;
+                        const controlY = midY + perpY * offset * direction;
+
+                        return (
+                          <path
+                            key={`${index}-${connectedIndex}`}
+                            d={`M ${point.x} ${point.y} Q ${controlX} ${controlY} ${targetPoint.x} ${targetPoint.y}`}
+                            stroke="#3b82f6"
+                            strokeWidth="3"
+                            fill="none"
+                            strokeLinecap="round"
+                          />
+                        );
+                      }
+
+                      return (
+                        <line key={`${index}-${connectedIndex}`} x1={point.x} y1={point.y} x2={targetPoint.x} y2={targetPoint.y}
+                          stroke="#3b82f6" strokeWidth="3" strokeLinecap="round" />
+                      );
+                    })
                   )}
                   {previewShape.points.map((point, index) => (
                     <circle key={index} cx={point.x} cy={point.y} r="8" fill="#3b82f6" stroke="#1d4ed8" strokeWidth="3" />
