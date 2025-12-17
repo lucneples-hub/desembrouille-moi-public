@@ -1442,28 +1442,16 @@ export default function DesembrouilleMoi() {
                                           )}
 
                           {!isGameWon && (
-                            <div className="flex justify-between items-center my-2 text-sm font-medium text-slate-700">
-                               <button
-                                onClick={resetLevel}
-                                className="hover:text-red-600 transition-colors"
-                              >
-                                Recommencer
-                              </button>
-                              <button
-                                onClick={() => setShowShapeInstructions(true)}
-                                className={`${currentShape?.instructions ? 'text-red-600 hover:text-red-700' : 'text-gray-400 hover:text-gray-500'} transition-colors`}
-                                title={currentShape?.instructions ? "Voir/modifier la consigne" : "Ajouter une consigne"}
-                              >
-                                <Info className="w-5 h-5" />
-                              </button>
-                               <button
-                                onClick={handleReview}
-                                className="hover:text-blue-600 transition-colors"
-                              >
-                                Revoir
-                              </button>
-                            </div>
-                           )}
+                                                            <div className="flex justify-center items-center my-2">
+                                                              <button
+                                                                onClick={() => setShowShapeInstructions(true)}
+                                                                className={`${currentShape?.instructions ? 'text-red-600 hover:text-red-700' : 'text-gray-400 hover:text-gray-500'} transition-colors`}
+                                                                title={currentShape?.instructions ? "Voir/modifier la consigne" : "Ajouter une consigne"}
+                                                              >
+                                                                <Info className="w-5 h-5" />
+                                                              </button>
+                                                            </div>
+                                                           )}
 
                           <div className="w-full max-w-[400px] mx-auto relative mb-4">
                             {!isGameWon && (
