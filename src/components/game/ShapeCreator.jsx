@@ -27,6 +27,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const [connections, setConnections] = useState([]);
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [connectingMode, setConnectingMode] = useState(false);
+  const [selectedConnection, setSelectedConnection] = useState(null); // {from: index, to: index}
   const [shapeName, setShapeName] = useState('');
   const [difficulty, setDifficulty] = useState('moyen');
   const [instructions, setInstructions] = useState('');
@@ -157,7 +158,8 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     const newPoint = {
       x: constrainedX,
       y: constrainedY,
-      connections: []
+      connections: [],
+      curveTypes: {} // {targetIndex: 'convex' | 'concave' | null}
     };
     
     saveToHistory(points);
@@ -194,10 +196,18 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
         saveToHistory(points);
         setPoints(prev => prev.map((point, i) => {
           if (i === selectedPoint && !point.connections.includes(index)) {
-            return { ...point, connections: [...point.connections, index] };
+            return { 
+              ...point, 
+              connections: [...point.connections, index],
+              curveTypes: { ...point.curveTypes }
+            };
           }
           if (i === index && !point.connections.includes(selectedPoint)) {
-            return { ...point, connections: [...point.connections, selectedPoint] };
+            return { 
+              ...point, 
+              connections: [...point.connections, selectedPoint],
+              curveTypes: { ...point.curveTypes }
+            };
           }
           return point;
         }));
@@ -219,19 +229,45 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     
     setPoints(prev => prev.map((point, i) => {
       if (i === pointIndex) {
+        const newCurveTypes = { ...point.curveTypes };
+        delete newCurveTypes[connectedPoint];
         return {
           ...point,
-          connections: point.connections.filter((_, j) => j !== connectionIndex)
+          connections: point.connections.filter((_, j) => j !== connectionIndex),
+          curveTypes: newCurveTypes
         };
       }
       if (i === connectedPoint) {
+        const newCurveTypes = { ...point.curveTypes };
+        delete newCurveTypes[pointIndex];
         return {
           ...point,
-          connections: point.connections.filter(conn => conn !== pointIndex)
+          connections: point.connections.filter(conn => conn !== pointIndex),
+          curveTypes: newCurveTypes
         };
       }
       return point;
     }));
+  };
+
+  const setCurveType = (fromIndex, toIndex, curveType) => {
+    saveToHistory(points);
+    setPoints(prev => prev.map((point, i) => {
+      if (i === fromIndex) {
+        return {
+          ...point,
+          curveTypes: { ...point.curveTypes, [toIndex]: curveType }
+        };
+      }
+      return point;
+    }));
+  };
+
+  const handleLineClick = (e, fromIndex, toIndex) => {
+    e.stopPropagation();
+    setSelectedConnection({ from: fromIndex, to: toIndex });
+    setSelectedPoint(null);
+    setConnectingMode(false);
   };
 
   const validateShape = () => {
@@ -401,7 +437,45 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                     {showConnections && points.map((point, index) => 
                       point.connections && point.connections.map(connectedIndex => {
                         const targetPoint = points[connectedIndex];
-                        if (!targetPoint) return null;
+                        if (!targetPoint || index > connectedIndex) return null; // Draw only once per pair
+                        
+                        const curveType = point.curveTypes?.[connectedIndex];
+                        const isSelected = selectedConnection && 
+                          ((selectedConnection.from === index && selectedConnection.to === connectedIndex) ||
+                           (selectedConnection.from === connectedIndex && selectedConnection.to === index));
+                        
+                        if (curveType === 'convex' || curveType === 'concave') {
+                          // Calculate control point for quadratic curve
+                          const midX = (point.x + targetPoint.x) / 2;
+                          const midY = (point.y + targetPoint.y) / 2;
+                          const dx = targetPoint.x - point.x;
+                          const dy = targetPoint.y - point.y;
+                          const distance = Math.sqrt(dx * dx + dy * dy);
+                          const offset = distance * 0.3;
+                          const perpX = -dy / distance;
+                          const perpY = dx / distance;
+                          const direction = curveType === 'convex' ? 1 : -1;
+                          const controlX = midX + perpX * offset * direction;
+                          const controlY = midY + perpY * offset * direction;
+                          
+                          return (
+                            <motion.path
+                              key={`${index}-${connectedIndex}`}
+                              d={`M ${point.x} ${point.y} Q ${controlX} ${controlY} ${targetPoint.x} ${targetPoint.y}`}
+                              stroke={isSelected ? "#ef4444" : (isPreviewMode ? "#60a5fa" : "#475569")}
+                              strokeWidth={isSelected ? "4" : (isPreviewMode ? "3" : "2")}
+                              fill="none"
+                              strokeLinecap="round"
+                              className={!isPreviewMode ? "cursor-pointer hover:stroke-blue-500" : ""}
+                              onClick={(e) => !isPreviewMode && handleLineClick(e, index, connectedIndex)}
+                              initial={{ opacity: 0, pathLength: 0 }}
+                              animate={{ opacity: 1, pathLength: 1 }}
+                              exit={{ opacity: 0, pathLength: 0 }}
+                              transition={{ duration: 0.3 }}
+                            />
+                          );
+                        }
+                        
                         return (
                           <motion.line
                             key={`${index}-${connectedIndex}`}
@@ -409,9 +483,11 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                             y1={point.y}
                             x2={targetPoint.x}
                             y2={targetPoint.y}
-                            stroke={isPreviewMode ? "#60a5fa" : "#475569"}
-                            strokeWidth={isPreviewMode ? "3" : "2"}
+                            stroke={isSelected ? "#ef4444" : (isPreviewMode ? "#60a5fa" : "#475569")}
+                            strokeWidth={isSelected ? "4" : (isPreviewMode ? "3" : "2")}
                             strokeLinecap="round"
+                            className={!isPreviewMode ? "cursor-pointer hover:stroke-blue-500" : ""}
+                            onClick={(e) => !isPreviewMode && handleLineClick(e, index, connectedIndex)}
                             initial={{ opacity: 0, pathLength: 0 }}
                             animate={{ opacity: 1, pathLength: 1 }}
                             exit={{ opacity: 0, pathLength: 0 }}
@@ -537,10 +613,65 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
             <CardContent className="space-y-3 text-sm text-slate-600">
               <div>• Cliquez sur le canvas pour ajouter des points</div>
               <div>• Utilisez "Connecter points" pour relier les points</div>
+              <div>• Cliquez sur un segment pour le transformer en courbe</div>
               <div>• Minimum 3 points et au moins 1 connexion</div>
               <div>• Utilisez "Aperçu" pour voir le résultat final</div>
             </CardContent>
           </Card>
+
+{selectedConnection && !isPreviewMode && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Segment {selectedConnection.from + 1} ↔ {selectedConnection.to + 1}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="text-sm mb-2">Type de ligne:</div>
+                <div className="flex flex-col gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setCurveType(selectedConnection.from, selectedConnection.to, null);
+                      setSelectedConnection(null);
+                    }}
+                    className="w-full"
+                  >
+                    ━ Droite
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setCurveType(selectedConnection.from, selectedConnection.to, 'convex');
+                      setSelectedConnection(null);
+                    }}
+                    className="w-full"
+                  >
+                    ⌒ Courbe Convexe
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setCurveType(selectedConnection.from, selectedConnection.to, 'concave');
+                      setSelectedConnection(null);
+                    }}
+                    className="w-full"
+                  >
+                    ⌣ Courbe Concave
+                  </Button>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedConnection(null)}
+                  className="w-full"
+                >
+                  Annuler
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
           {selectedPoint !== null && !isPreviewMode && (
             <Card>

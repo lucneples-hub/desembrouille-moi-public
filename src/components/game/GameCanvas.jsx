@@ -134,26 +134,59 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
               : point;
 
             return point.connections && point.connections.map(connectedIndex => {
+              if (index > connectedIndex) return null; // Draw only once per pair
+              
               const connectedPoint = points[connectedIndex];
               const displayConnected = (dragState.draggedIndex === connectedIndex && dragState.currentPos)
                 ? dragState.currentPos
                 : connectedPoint;
 
+              const curveType = point.curveTypes?.[connectedIndex];
+              
+              if (curveType === 'convex' || curveType === 'concave') {
+                const midX = (displayPoint.x + displayConnected.x) / 2;
+                const midY = (displayPoint.y + displayConnected.y) / 2;
+                const dx = displayConnected.x - displayPoint.x;
+                const dy = displayConnected.y - displayPoint.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const offset = distance * 0.3;
+                const perpX = -dy / distance;
+                const perpY = dx / distance;
+                const direction = curveType === 'convex' ? 1 : -1;
+                const controlX = midX + perpX * offset * direction;
+                const controlY = midY + perpY * offset * direction;
+                
+                return (
+                  <motion.path
+                    key={`${index}-${connectedIndex}`}
+                    d={`M ${displayPoint.x} ${displayPoint.y} Q ${controlX} ${controlY} ${displayConnected.x} ${displayConnected.y}`}
+                    stroke={isPreview ? "#3b82f6" : "#64748b"}
+                    strokeWidth={isPreview ? "4" : "3"}
+                    fill="none"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                  />
+                );
+              }
+
               return (
-              <motion.line
-                key={`${index}-${connectedIndex}`}
-                x1={displayPoint.x}
-                y1={displayPoint.y}
-                x2={(displayConnected && displayConnected.x) || 0}
-                y2={(displayConnected && displayConnected.y) || 0}
-                stroke={isPreview ? "#3b82f6" : "#64748b"}
-                strokeWidth={isPreview ? "4" : "3"}
-                strokeLinecap="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              />
-            )});
+                <motion.line
+                  key={`${index}-${connectedIndex}`}
+                  x1={displayPoint.x}
+                  y1={displayPoint.y}
+                  x2={(displayConnected && displayConnected.x) || 0}
+                  y2={(displayConnected && displayConnected.y) || 0}
+                  stroke={isPreview ? "#3b82f6" : "#64748b"}
+                  strokeWidth={isPreview ? "4" : "3"}
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                />
+              );
+            });
           })}
           
           {/* Points */}
