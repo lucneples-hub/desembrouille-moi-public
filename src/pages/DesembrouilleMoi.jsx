@@ -1615,6 +1615,7 @@ export default function DesembrouilleMoi() {
                                     isRotationChallenge={rotationChallenge !== null}
                                     rotationDirection={rotationChallenge}
                                     playerName={savedPlayerName}
+                                    shapeId={currentShape?.id}
                                     onGoToCommunity={() => {
                                       setIsGameWon(false);
                                       setRotationChallenge(null);
