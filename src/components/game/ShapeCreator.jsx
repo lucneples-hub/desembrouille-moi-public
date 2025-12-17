@@ -193,76 +193,77 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
 
   const findClosedPaths = () => {
     const paths = [];
-    const visited = new Set();
+    const visitedCycles = new Set();
     
-    // Pour chaque point, on essaie de trouver des cycles en suivant les connexions dans l'ordre géométrique
-    for (let startIdx = 0; startIdx < points.length; startIdx++) {
-      const startPoint = points[startIdx];
-      if (!startPoint.connections || startPoint.connections.length < 2) continue;
+    // Pour chaque arête, on va suivre le chemin en tournant toujours à droite
+    for (let i = 0; i < points.length; i++) {
+      const point = points[i];
+      if (!point.connections) continue;
       
-      // Pour chaque voisin du point de départ
-      for (const firstNeighbor of startPoint.connections) {
-        const path = [startIdx, firstNeighbor];
-        const usedEdges = new Set([`${startIdx}-${firstNeighbor}`]);
+      for (const neighbor of point.connections) {
+        // Commencer un cycle depuis cette arête (i -> neighbor)
+        const cycle = [i, neighbor];
+        let current = neighbor;
+        let previous = i;
         
-        let current = firstNeighbor;
-        let previous = startIdx;
-        let foundCycle = false;
-        
-        // Suivre le chemin en choisissant toujours le voisin le plus à droite (angle le plus grand)
-        while (path.length < 15) {
+        // Suivre le cycle en tournant toujours à droite
+        for (let step = 0; step < 20; step++) {
           const currentPoint = points[current];
           if (!currentPoint.connections || currentPoint.connections.length === 0) break;
           
-          // Calculer l'angle de chaque voisin par rapport à la direction précédente
-          const prevVector = {
-            x: currentPoint.x - points[previous].x,
-            y: currentPoint.y - points[previous].y
-          };
+          // Trouver le prochain point en tournant à droite
+          const incomingAngle = Math.atan2(
+            currentPoint.y - points[previous].y,
+            currentPoint.x - points[previous].x
+          );
           
           let bestNext = null;
-          let bestAngle = -Infinity;
+          let bestAngle = Infinity;
           
-          for (const neighbor of currentPoint.connections) {
-            if (neighbor === previous) continue;
-            const edgeKey = `${Math.min(current, neighbor)}-${Math.max(current, neighbor)}`;
-            if (usedEdges.has(edgeKey) && neighbor !== startIdx) continue;
+          for (const next of currentPoint.connections) {
+            if (next === previous) continue;
             
-            const nextVector = {
-              x: points[neighbor].x - currentPoint.x,
-              y: points[neighbor].y - currentPoint.y
-            };
+            const outgoingAngle = Math.atan2(
+              points[next].y - currentPoint.y,
+              points[next].x - currentPoint.x
+            );
             
-            // Calculer l'angle entre les deux vecteurs (sens horaire)
-            const angle = Math.atan2(nextVector.y, nextVector.x) - Math.atan2(prevVector.y, prevVector.x);
-            const normalizedAngle = ((angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            // Angle de rotation (positif = gauche, négatif = droite)
+            let turnAngle = outgoingAngle - incomingAngle;
+            // Normaliser entre -PI et PI
+            while (turnAngle > Math.PI) turnAngle -= 2 * Math.PI;
+            while (turnAngle < -Math.PI) turnAngle += 2 * Math.PI;
             
-            if (normalizedAngle > bestAngle) {
-              bestAngle = normalizedAngle;
-              bestNext = neighbor;
+            // On cherche le plus petit angle (tourner le plus à droite)
+            if (turnAngle < bestAngle) {
+              bestAngle = turnAngle;
+              bestNext = next;
             }
           }
           
           if (bestNext === null) break;
           
-          if (bestNext === startIdx && path.length >= 3) {
-            foundCycle = true;
+          // Si on revient au début, on a trouvé un cycle
+          if (bestNext === i) {
+            if (cycle.length >= 3) {
+              // Créer une clé unique pour ce cycle (indépendante du point de départ)
+              const sortedCycle = [...cycle].sort((a, b) => a - b);
+              const cycleKey = sortedCycle.join(',');
+              
+              if (!visitedCycles.has(cycleKey)) {
+                visitedCycles.add(cycleKey);
+                paths.push([...cycle]);
+              }
+            }
             break;
           }
           
-          const edgeKey = `${Math.min(current, bestNext)}-${Math.max(current, bestNext)}`;
-          usedEdges.add(edgeKey);
-          path.push(bestNext);
+          // Vérifier qu'on ne boucle pas sur nous-mêmes
+          if (cycle.includes(bestNext)) break;
+          
+          cycle.push(bestNext);
           previous = current;
           current = bestNext;
-        }
-        
-        if (foundCycle) {
-          const pathKey = [...path].sort().join(',');
-          if (!visited.has(pathKey)) {
-            visited.add(pathKey);
-            paths.push(path);
-          }
         }
       }
     }
