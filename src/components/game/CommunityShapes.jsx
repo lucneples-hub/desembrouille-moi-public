@@ -9,7 +9,7 @@ import ShapeLeaderboard from './ShapeLeaderboard';
 import ShapeComments from './ShapeComments';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function CommunityShapes({ onShapeSelect, thresholds, onThresholdsChange, loadBestScores, fallbackShapes, isOffline }) {
+export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbackShapes, isOffline }) {
   const [shapes, setShapes] = useState([]);
   const [filteredShapes, setFilteredShapes] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');

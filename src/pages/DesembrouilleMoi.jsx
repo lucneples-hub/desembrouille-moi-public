@@ -376,9 +376,8 @@ export default function DesembrouilleMoi() {
   const [isGameWon, setIsGameWon] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [playerDifficulty, setPlayerDifficulty] = useState('facile');
-  const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS); // State to hold current threshold settings
-  const [configId, setConfigId] = useState(null); // Pour stocker l'ID de la configuration
   const [isOfflineMode, setIsOfflineMode] = useState(false); // État pour le mode de secours
+  const [currentThreshold, setCurrentThreshold] = useState(96); // Seuil du dessin actuel
   const [currentPrecision, setCurrentPrecision] = useState(0);
   const [targetPrecision, setTargetPrecision] = useState(90); // Kept for potential display, but not for victory logic
   const [frozenPoints, setFrozenPoints] = useState([]); // Points figés au moment de la victoire
@@ -416,7 +415,6 @@ export default function DesembrouilleMoi() {
     if (!isOfflineMode) {
       loadBestScores();
     }
-    loadTolerances();
   }, [isOfflineMode]);
 
   const checkAuth = async () => {
@@ -485,42 +483,7 @@ export default function DesembrouilleMoi() {
     }
   };
 
-  const loadTolerances = async () => {
-    try {
-      const config = await base44.entities.GameConfig.filter({ key: 'thresholds' });
-      if (config.length > 0) {
-        setThresholds(config[0].value);
-        setConfigId(config[0].id);
-      } else {
-        // Si aucune config n'existe, on la crée avec les valeurs par défaut
-        const newConfig = await base44.entities.GameConfig.create({
-          key: 'thresholds',
-          value: DEFAULT_THRESHOLDS,
-        });
-        setThresholds(DEFAULT_THRESHOLDS);
-        setConfigId(newConfig.id);
-      }
-    } catch (error) {
-      // Passage en mode dégradé sans message d'erreur visible
-      setIsOfflineMode(true);
-      setThresholds(DEFAULT_THRESHOLDS);
-    }
-  };
 
-  // Cette fonction sera passée à CommunityShapes pour sauvegarder les modifications
-  const handleThresholdsChange = async (newThresholds) => {
-    if (isOfflineMode) {
-      return;
-    }
-    setThresholds(newThresholds); // Met à jour l'UI immédiatement
-    if (configId) {
-      try {
-        await base44.entities.GameConfig.update(configId, { value: newThresholds });
-      } catch (error) {
-        // Gestion silencieuse - la mise à jour a échoué
-      }
-    }
-  };
 
 
   const loadBestScores = async () => {
@@ -563,7 +526,9 @@ export default function DesembrouilleMoi() {
 
     setPlayerDifficulty(gameDifficulty);
     setBestTimeForShape(null);
-    setTargetPrecision(thresholds[gameDifficulty]); // Seuil requis pour gagner
+    const shapeThreshold = shape.threshold || 96;
+    setCurrentThreshold(shapeThreshold);
+    setTargetPrecision(shapeThreshold); // Seuil requis pour gagner
 
     const original = shape.points;
     const shapeNameForScore = shape.name || 'custom';
@@ -650,11 +615,9 @@ export default function DesembrouilleMoi() {
     const precision = calculateShapeSimilarity(originalPoints, currentPoints);
     const precisionPercent = precision * 100;
     
-    const requiredPrecision = thresholds[playerDifficulty] || 96;
-    
     // IMPORTANT: Ne valider QUE si on atteint strictement le seuil requis
-    return precisionPercent >= requiredPrecision;
-  }, [originalPoints, playerDifficulty, thresholds]);
+    return precisionPercent >= currentThreshold;
+  }, [originalPoints, currentThreshold]);
 
   const handlePointMove = (index, newPosition) => {
     if (isGameWon || isReviewing) return; // Prevent moves if game is won or reviewing
@@ -674,11 +637,9 @@ export default function DesembrouilleMoi() {
     const newPrecision = calculateShapeSimilarity(targetPoints, newPoints);
     const precisionPercent = newPrecision * 100;
     const precisionRounded = Math.round(precisionPercent);
-
-    const requiredPrecision = thresholds[playerDifficulty] || 96;
     
     // VÉRIFICATION: Victoire atteinte ?
-    const hasWon = precisionPercent >= requiredPrecision;
+    const hasWon = precisionPercent >= currentThreshold;
     
     if (hasWon) {
       // FIGER IMMÉDIATEMENT L'ÉTAT AVANT TOUTE MISE À JOUR
@@ -1415,8 +1376,6 @@ export default function DesembrouilleMoi() {
               <motion.div key="community" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
                 <CommunityShapes
                   onShapeSelect={handleCustomShapeSelect}
-                  thresholds={thresholds}
-                  onThresholdsChange={handleThresholdsChange}
                   loadBestScores={loadBestScores} // Pass loadBestScores to allow CommunityShapes to refresh scores
                   fallbackShapes={FALLBACK_SHAPES} // Passe les dessins de secours
                   isOffline={isOfflineMode} // Informe le composant de l'état
@@ -1534,7 +1493,7 @@ export default function DesembrouilleMoi() {
                                   {/* Barre de progression (70% à 100%) */}
                                   <motion.div 
                                     className={`absolute left-0 top-0 h-full rounded-full ${
-                                      currentPrecision >= thresholds[playerDifficulty]
+                                      currentPrecision >= currentThreshold
                                         ? 'bg-green-500' 
                                         : 'bg-blue-500'
                                     }`}
@@ -1545,12 +1504,12 @@ export default function DesembrouilleMoi() {
                                   {/* Repère du seuil à atteindre */}
                                   <div 
                                     className="absolute top-0 h-full w-1 bg-red-500 z-10"
-                                    style={{ left: `${((thresholds[playerDifficulty] - 70) / 30) * 100}%` }}
+                                    style={{ left: `${((currentThreshold - 70) / 30) * 100}%` }}
                                   />
                                   {/* Affichage des pourcentages */}
                                   <div className="absolute inset-0 flex items-center justify-center">
                                     <span className="text-base font-bold text-white drop-shadow-md">
-                                      {currentPrecision}% / {thresholds[playerDifficulty]}%
+                                      {currentPrecision}% / {currentThreshold}%
                                     </span>
                                   </div>
                                 </div>
