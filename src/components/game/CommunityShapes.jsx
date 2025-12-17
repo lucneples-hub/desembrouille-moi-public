@@ -97,8 +97,12 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
       try {
         await base44.entities.CustomShape.delete(shapeId);
         setShapes(prev => prev.filter(s => s.id !== shapeId));
+        if (previewShape && previewShape.id === shapeId) {
+          setPreviewShape(null);
+        }
       } catch (error) {
-        alert("La suppression a échoué. Veuillez réessayer.");
+        console.error('Erreur de suppression:', error);
+        alert(`La suppression a échoué: ${error.message || 'Erreur inconnue'}`);
       }
     }
   };
