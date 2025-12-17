@@ -17,6 +17,8 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
   const [previewShape, setPreviewShape] = useState(null);
   const [loading, setLoading] = useState(true);
   const [userRole, setUserRole] = useState(null);
+  const [editingThreshold, setEditingThreshold] = useState(null);
+  const [thresholdValue, setThresholdValue] = useState(96);
 
   useEffect(() => {
     loadInitialData();
