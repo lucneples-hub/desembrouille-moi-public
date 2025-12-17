@@ -447,7 +447,15 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                 <Button
                   variant={isPreviewMode ? "default" : "outline"}
                   size="lg"
-                  onClick={() => setIsPreviewMode(!isPreviewMode)}
+                  onClick={() => {
+                    setIsPreviewMode(!isPreviewMode);
+                    if (!isPreviewMode) {
+                      // En passant en mode aperçu, désactiver tous les modes d'édition
+                      setFillMode(false);
+                      setConnectingMode(false);
+                      setSelectedPoint(null);
+                    }
+                  }}
                 >
                   {isPreviewMode ? 'Édition' : 'Aperçu'}
                 </Button>
