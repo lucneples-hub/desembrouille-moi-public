@@ -27,9 +27,6 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   const [connections, setConnections] = useState([]);
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [connectingMode, setConnectingMode] = useState(false);
-  const [curvesMode, setCurvesMode] = useState(false);
-  const [selectedConnection, setSelectedConnection] = useState(null); // {from: index, to: index}
-  const [draggingCurve, setDraggingCurve] = useState(null); // {from, to, startY}
   const [shapeName, setShapeName] = useState('');
   const [difficulty, setDifficulty] = useState('moyen');
   const [instructions, setInstructions] = useState('');
@@ -145,7 +142,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
   };
 
   const addPoint = useCallback((e) => {
-    if (isPreviewMode || connectingMode || curvesMode || points.length >= 25) return;
+    if (isPreviewMode || connectingMode || points.length >= 25) return;
     
     const svg = svgRef.current;
     const rect = svg.getBoundingClientRect();
@@ -166,7 +163,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     
     saveToHistory(points);
     setPoints(prev => [...prev, newPoint]);
-  }, [isPreviewMode, connectingMode, curvesMode, points]);
+  }, [isPreviewMode, connectingMode, points]);
 
   const removePoint = (index) => {
     saveToHistory(points);
@@ -252,73 +249,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
     }));
   };
 
-  const setCurveType = (fromIndex, toIndex, curveType) => {
-    saveToHistory(points);
-    setPoints(prev => prev.map((point, i) => {
-      if (i === fromIndex) {
-        return {
-          ...point,
-          curveTypes: { ...point.curveTypes, [toIndex]: curveType }
-        };
-      }
-      return point;
-    }));
-  };
 
-  const handleLineMouseDown = (e, fromIndex, toIndex) => {
-    if (!curvesMode) return;
-    e.stopPropagation();
-    
-    const svg = svgRef.current;
-    const rect = svg.getBoundingClientRect();
-    const startY = e.clientY - rect.top;
-    
-    setDraggingCurve({ from: fromIndex, to: toIndex, startY });
-  };
-
-  const handleLineMouseMove = useCallback((e) => {
-    if (!draggingCurve) return;
-    
-    const svg = svgRef.current;
-    const rect = svg.getBoundingClientRect();
-    const currentY = e.clientY - rect.top;
-    const deltaY = currentY - draggingCurve.startY;
-    
-    // Définir le type de courbe selon la direction et l'amplitude du mouvement
-    let newCurve = null;
-    if (Math.abs(deltaY) > 10) {
-      newCurve = deltaY > 0 ? 'concave' : 'convex';
-      
-      // Appliquer la courbe immédiatement
-      setPoints(prev => prev.map((point, i) => {
-        if (i === draggingCurve.from) {
-          return {
-            ...point,
-            curveTypes: { ...point.curveTypes, [draggingCurve.to]: newCurve }
-          };
-        }
-        return point;
-      }));
-    }
-  }, [draggingCurve]);
-
-  const handleLineMouseUp = useCallback(() => {
-    if (draggingCurve) {
-      saveToHistory(points);
-      setDraggingCurve(null);
-    }
-  }, [draggingCurve, points]);
-
-  useEffect(() => {
-    if (draggingCurve) {
-      document.addEventListener('mousemove', handleLineMouseMove);
-      document.addEventListener('mouseup', handleLineMouseUp);
-      return () => {
-        document.removeEventListener('mousemove', handleLineMouseMove);
-        document.removeEventListener('mouseup', handleLineMouseUp);
-      };
-    }
-  }, [draggingCurve, handleLineMouseMove, handleLineMouseUp]);
 
   const validateShape = () => {
     if (points.length < 3) return false;
@@ -489,61 +420,22 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                         const targetPoint = points[connectedIndex];
                         if (!targetPoint || index > connectedIndex) return null; // Draw only once per pair
                         
-                        const curveType = point.curveTypes?.[connectedIndex];
-                        const isSelected = selectedConnection && 
-                          ((selectedConnection.from === index && selectedConnection.to === connectedIndex) ||
-                           (selectedConnection.from === connectedIndex && selectedConnection.to === index));
-                        
-                        if (curveType === 'convex' || curveType === 'concave') {
-                          // Calculate control point for quadratic curve
-                          const midX = (point.x + targetPoint.x) / 2;
-                          const midY = (point.y + targetPoint.y) / 2;
-                          const dx = targetPoint.x - point.x;
-                          const dy = targetPoint.y - point.y;
-                          const distance = Math.sqrt(dx * dx + dy * dy);
-                          const offset = distance * 0.3;
-                          const perpX = -dy / distance;
-                          const perpY = dx / distance;
-                          const direction = curveType === 'convex' ? 1 : -1;
-                          const controlX = midX + perpX * offset * direction;
-                          const controlY = midY + perpY * offset * direction;
-                          
-                          return (
-                            <motion.path
-                              key={`${index}-${connectedIndex}`}
-                              d={`M ${point.x} ${point.y} Q ${controlX} ${controlY} ${targetPoint.x} ${targetPoint.y}`}
-                              stroke={isPreviewMode ? "#60a5fa" : (curvesMode ? "#10b981" : "#475569")}
-                              strokeWidth={isPreviewMode ? "3" : (curvesMode ? "5" : "2")}
-                              fill="none"
-                              strokeLinecap="round"
-                              className={!isPreviewMode && curvesMode ? "cursor-ns-resize hover:stroke-emerald-600" : ""}
-                              onMouseDown={(e) => !isPreviewMode && handleLineMouseDown(e, index, connectedIndex)}
-                              initial={{ opacity: 0, pathLength: 0 }}
-                              animate={{ opacity: 1, pathLength: 1 }}
-                              exit={{ opacity: 0, pathLength: 0 }}
-                              transition={{ duration: 0.3 }}
-                            />
-                            );
-                            }
-
-                            return (
-                            <motion.line
+                        return (
+                          <motion.line
                             key={`${index}-${connectedIndex}`}
                             x1={point.x}
                             y1={point.y}
                             x2={targetPoint.x}
                             y2={targetPoint.y}
-                            stroke={isPreviewMode ? "#60a5fa" : (curvesMode ? "#10b981" : "#475569")}
-                            strokeWidth={isPreviewMode ? "3" : (curvesMode ? "5" : "2")}
+                            stroke={isPreviewMode ? "#60a5fa" : "#475569"}
+                            strokeWidth={isPreviewMode ? "3" : "2"}
                             strokeLinecap="round"
-                            className={!isPreviewMode && curvesMode ? "cursor-ns-resize hover:stroke-emerald-600" : ""}
-                            onMouseDown={(e) => !isPreviewMode && handleLineMouseDown(e, index, connectedIndex)}
                             initial={{ opacity: 0, pathLength: 0 }}
                             animate={{ opacity: 1, pathLength: 1 }}
                             exit={{ opacity: 0, pathLength: 0 }}
                             transition={{ duration: 0.3 }}
-                            />
-                            );
+                          />
+                        );
                       })
                     )}
                   </AnimatePresence>
@@ -618,19 +510,7 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                       <Link className="w-4 h-4 mr-2" />
                       {connectingMode ? 'Arrêter connexion' : 'Connecter points'}
                     </Button>
-                    <Button
-                      variant={curvesMode ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => {
-                        setCurvesMode(!curvesMode);
-                        setConnectingMode(false);
-                        setSelectedPoint(null);
-                      }}
-                      disabled={points.length < 2}
-                      className={curvesMode ? "bg-emerald-600 hover:bg-emerald-700" : ""}
-                    >
-                      ⌒ Courbes
-                    </Button>
+
                     <Button
                       variant="outline"
                       size="sm"
@@ -657,11 +537,9 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
                   <p className="text-sm text-slate-500">
                     {connectingMode 
                       ? "Cliquez sur deux points pour les connecter" 
-                      : curvesMode
-                        ? "Tirez un segment vers le haut ou le bas pour créer une courbe"
-                        : points.length >= 25
-                          ? "Maximum 25 points atteint"
-                          : `Cliquez pour ajouter des points (${points.length}/25)`}
+                      : points.length >= 25
+                        ? "Maximum 25 points atteint"
+                        : `Cliquez pour ajouter des points (${points.length}/25)`}
                   </p>
                 </div>
               )}
@@ -681,7 +559,6 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
             <CardContent className="space-y-3 text-sm text-slate-600">
               <div>• Cliquez sur le canvas pour ajouter des points</div>
               <div>• Utilisez "Connecter points" pour relier les points</div>
-              <div>• Cliquez sur un segment pour le transformer en courbe</div>
               <div>• Minimum 3 points et au moins 1 connexion</div>
               <div>• Utilisez "Aperçu" pour voir le résultat final</div>
             </CardContent>
