@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, Users, Award, Target, Star, Share2, Clock } from 'lucide-react';
+import { Trophy, Users, Award, Target, Star, Share2, Clock, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 
-export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName, previousRecordHolder, isRotationChallenge, rotationDirection, onRotationChallenge, playerName }) {
+export default function VictoryBanner({ moves, time, bestTime, difficulty, precision, onGoToCommunity, onPlayAgain, shapeName, previousRecordHolder, isRotationChallenge, rotationDirection, onRotationChallenge, playerName, shapeId }) {
   const [allBestTimes, setAllBestTimes] = useState({ facile: null, moyen: null, difficile: null });
   const [loadingScores, setLoadingScores] = useState(true);
+  const [hasLiked, setHasLiked] = useState(null);
 
   useEffect(() => {
     const loadAllBestTimes = async () => {
@@ -59,6 +60,25 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
   };
 
   const stars = getStars();
+
+  const handleLike = async (isLike) => {
+    if (!shapeId) return;
+    setHasLiked(isLike);
+    
+    try {
+      const shape = await base44.entities.CustomShape.filter({ id: shapeId });
+      if (shape && shape[0]) {
+        const currentShape = shape[0];
+        const updates = {
+          likes_count: (currentShape.likes_count || 0) + (isLike ? 1 : 0),
+          dislikes_count: (currentShape.dislikes_count || 0) + (isLike ? 0 : 1)
+        };
+        await base44.entities.CustomShape.update(shapeId, updates);
+      }
+    } catch (error) {
+      // Silently fail
+    }
+  };
 
   const handleShare = () => {
     const gameUrl = window.location.origin.includes('modal.host') 
@@ -170,6 +190,31 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
                 🔄 90° à {rotationDirection === 'right' ? 'gauche' : 'droite'}
               </Button>
             </div>
+            )}
+
+            {hasLiked === null && (
+              <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-300 rounded-lg">
+                <div className="text-center mb-3">
+                  <div className="text-base font-semibold text-blue-800">Tu as aimé ce dessin ?</div>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => handleLike(true)}
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                  >
+                    <ThumbsUp className="w-4 h-4 mr-2" />
+                    J'aime
+                  </Button>
+                  <Button
+                    onClick={() => handleLike(false)}
+                    variant="outline"
+                    className="flex-1 border-red-500 text-red-600 hover:bg-red-50"
+                  >
+                    <ThumbsDown className="w-4 h-4 mr-2" />
+                    Pas top
+                  </Button>
+                </div>
+              </div>
             )}
 
             <div className="flex flex-col sm:flex-row gap-3">
