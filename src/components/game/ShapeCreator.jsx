@@ -438,13 +438,6 @@ export default function ShapeCreator({ onBack, onPlayLocalShape, isOffline }) {
             <CardHeader>
               <div className="flex justify-center items-center gap-3">
                 <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={() => setShowConnections(!showConnections)}
-                >
-                  {showConnections ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
-                </Button>
-                <Button
                   variant={isPreviewMode ? "default" : "outline"}
                   size="lg"
                   onClick={() => {
