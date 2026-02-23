@@ -256,7 +256,7 @@ export default function Profile() {
             </Button>
           </Link>
           
-          <motion.div
+          <div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -283,12 +283,12 @@ export default function Profile() {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         </div>
 
         {/* Bouton de réinitialisation - Visible uniquement pour l'admin */}
         {user && user.role === 'admin' && (
-          <motion.div
+          <div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="mb-6"
@@ -324,7 +324,7 @@ export default function Profile() {
                 </Button>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         )}
 
         {stats && stats.totalGames === 0 ? (
@@ -348,7 +348,7 @@ export default function Profile() {
           <>
             {/* Statistiques principales */}
             <div className="grid grid-cols-3 gap-4 mb-6">
-              <motion.div
+              <div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
@@ -360,9 +360,9 @@ export default function Profile() {
                     <div className="text-sm text-slate-600">Parties jouées</div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
 
-              <motion.div
+              <div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
@@ -374,9 +374,9 @@ export default function Profile() {
                     <div className="text-sm text-slate-600">Temps moyen</div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
 
-              <motion.div
+              <div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
@@ -388,12 +388,12 @@ export default function Profile() {
                     <div className="text-sm text-slate-600">Meilleur temps</div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             </div>
 
             {/* Records personnels */}
             <div className="grid md:grid-cols-2 gap-4 mb-6">
-              <motion.div
+              <div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.5 }}
@@ -418,9 +418,9 @@ export default function Profile() {
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
 
-              <motion.div
+              <div
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.6 }}
@@ -450,12 +450,12 @@ export default function Profile() {
                     ))}
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             </div>
 
             {/* Dessin préféré */}
             {stats.favoriteShape && (
-              <motion.div
+              <div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7 }}
@@ -480,12 +480,12 @@ export default function Profile() {
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             )}
 
             {/* Badges */}
             {badges.length > 0 && (
-              <motion.div
+              <div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.8 }}
@@ -500,7 +500,7 @@ export default function Profile() {
                   <CardContent>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                       {badges.map((badge, index) => (
-                        <motion.div
+                        <div
                           key={index}
                           initial={{ opacity: 0, scale: 0.8 }}
                           animate={{ opacity: 1, scale: 1 }}
@@ -510,12 +510,12 @@ export default function Profile() {
                             <div className="text-3xl mb-2">{badge.icon}</div>
                             <div className="text-sm font-semibold">{badge.name}</div>
                           </div>
-                        </motion.div>
+                        </div>
                       ))}
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             )}
           </>
         )}

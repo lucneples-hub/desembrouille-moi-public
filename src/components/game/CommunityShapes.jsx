@@ -4,12 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { base44 } from '@/api/base44Client';
-import { Play, Eye, Trash2, WifiOff, Target } from 'lucide-react';
+import { Pencil, Play, Eye, Trash2, WifiOff, Target } from 'lucide-react';
 import ShapeLeaderboard from './ShapeLeaderboard';
 import ShapeComments from './ShapeComments';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbackShapes, isOffline }) {
+export default function CommunityShapes({ onEditShape, onShapeSelect, loadBestScores, fallbackShapes, isOffline }) {
   const [shapes, setShapes] = useState([]);
   const [filteredShapes, setFilteredShapes] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -18,6 +18,8 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
   const [loading, setLoading] = useState(true);
   const [userRole, setUserRole] = useState(null);
   const [editingThreshold, setEditingThreshold] = useState(null);
+  const [editingName, setEditingName] = useState(null);
+  const [nameValue, setNameValue] = useState("");
   const [thresholdValue, setThresholdValue] = useState(96);
 
   useEffect(() => {
@@ -50,8 +52,9 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
   const loadInitialData = async () => {
     setLoading(true);
     if (isOffline) {
-        setShapes(fallbackShapes);
-        setUserRole('user');
+        const localShapes = [...JSON.parse(localStorage.getItem("myLocalShapes") || "[]"), ...JSON.parse(localStorage.getItem("communityShapes") || "[]")];
+      setShapes([...localShapes, ...fallbackShapes]);
+        setUserRole(localStorage.getItem('adminMode') === 'true' ? 'admin' : 'user');
         setLoading(false);
         return;
     }
@@ -63,16 +66,15 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
       ]);
       
       const approvedShapes = allShapes.filter(shape => shape.is_approved === true);
-      setShapes(approvedShapes);
+      const localShapes = [...JSON.parse(localStorage.getItem("myLocalShapes") || "[]"), ...JSON.parse(localStorage.getItem("communityShapes") || "[]")];
+      setShapes([...localShapes, ...approvedShapes]);
 
-      if (user) {
-        setUserRole(user.role);
-      } else {
-        setUserRole('user');
-      }
+      const adminMode = localStorage.getItem('adminMode') === 'true';
+      setUserRole(adminMode ? 'admin' : 'user');
     } catch (error) {
-      setShapes(fallbackShapes);
-      setUserRole('user');
+      const localShapes = [...JSON.parse(localStorage.getItem("myLocalShapes") || "[]"), ...JSON.parse(localStorage.getItem("communityShapes") || "[]")];
+      setShapes([...localShapes, ...fallbackShapes]);
+      setUserRole(localStorage.getItem('adminMode') === 'true' ? 'admin' : 'user');
     }
     setLoading(false);
   };
@@ -80,12 +82,12 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
   const handleDifficultyChange = async (shapeId, difficulty) => {
     if (isOffline) return;
     try {
-      await base44.entities.CustomShape.update(shapeId, { suggested_difficulty: difficulty });
-      setShapes(prevShapes => 
-        prevShapes.map(shape => 
-          shape.id === shapeId ? { ...shape, suggested_difficulty: difficulty } : shape
-        )
-      );
+      const updateShapes = (arr) => arr.map(s => s.id === shapeId ? {...s, suggested_difficulty: difficulty} : s);
+      const community = JSON.parse(localStorage.getItem('communityShapes') || '[]');
+      localStorage.setItem('communityShapes', JSON.stringify(updateShapes(community)));
+      const local = JSON.parse(localStorage.getItem('myLocalShapes') || '[]');
+      localStorage.setItem('myLocalShapes', JSON.stringify(updateShapes(local)));
+      setShapes(prev => updateShapes(prev));
     } catch (error) {
       alert("La mise à jour a échoué. Veuillez réessayer.");
     }
@@ -95,7 +97,11 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
     if (isOffline) return;
     if (window.confirm('Êtes-vous sûr de vouloir supprimer ce dessin définitivement ? Cette action est irréversible.')) {
       try {
-        await base44.entities.CustomShape.delete(shapeId);
+        const community = JSON.parse(localStorage.getItem('communityShapes') || '[]');
+        localStorage.setItem('communityShapes', JSON.stringify(community.filter(s => s.id !== shapeId)));
+        const local = JSON.parse(localStorage.getItem('myLocalShapes') || '[]');
+        localStorage.setItem('myLocalShapes', JSON.stringify(local.filter(s => s.id !== shapeId)));
+        setShapes(prev => prev.filter(s => s.id !== shapeId));
         setShapes(prev => prev.filter(s => s.id !== shapeId));
         if (previewShape && previewShape.id === shapeId) {
           setPreviewShape(null);
@@ -249,14 +255,14 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
 
 
       <div className="grid grid-cols-2 gap-4" key={playerDifficulty}>
-        <AnimatePresence>
+        <>
           {userRole && filteredShapes.map((shape) => (
-            <motion.div key={shape.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} layout>
+            <div key={shape.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} layout>
               <Card className="overflow-hidden hover:shadow-lg transition-all duration-200 flex flex-col h-full">
                 <CardContent className="p-3 flex flex-col items-center text-center flex-1">
                   <div className="mb-2">{renderShapePreview(shape, 80)}</div>
                   <div className="flex-1 flex flex-col justify-center">
-                    <h3 className="text-base font-semibold text-slate-800 leading-tight line-clamp-2">{shape.name}</h3>
+                    {editingName === shape.id ? (<input autoFocus className="text-sm border rounded px-1 w-full" value={nameValue} onChange={e => setNameValue(e.target.value)} onBlur={() => { const c = JSON.parse(localStorage.getItem("communityShapes")||"[]"); localStorage.setItem("communityShapes",JSON.stringify(c.map(s=>s.id===shape.id?{...s,name:nameValue}:s))); setShapes(prev=>prev.map(s=>s.id===shape.id?{...s,name:nameValue}:s)); setEditingName(null); }} onKeyDown={e=>e.key==="Enter"&&e.target.blur()} />) : (<h3 className="text-base font-semibold text-slate-800 leading-tight line-clamp-2" onClick={() => userRole==="admin" && (setEditingName(shape.id), setNameValue(shape.name))} style={{cursor: userRole==="admin" ? "pointer" : "default"}}>{shape.name}</h3>)}
                     <div className="text-xs text-slate-500 mt-1">par {shape.creator_name}</div>
                   </div>
                   {userRole === 'admin' && (
@@ -331,16 +337,12 @@ export default function CommunityShapes({ onShapeSelect, loadBestScores, fallbac
                    <Button size="sm" variant="outline" onClick={() => setPreviewShape(shape)} className="h-8 w-8 p-0">
                      <Eye className="w-4 h-4" />
                    </Button>
-                   {userRole === 'admin' && (
-                      <Button variant="destructive" size="icon" onClick={() => handleDeleteShape(shape.id)} className="h-8 w-8" disabled={isOffline}>
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    )}
+                   {userRole === 'admin' && (<><Button variant="outline" size="icon" onClick={() => onEditShape(shape)} className="h-8 w-8 text-blue-600 border-blue-300"><Pencil className="w-4 h-4" /></Button><Button variant="destructive" size="icon" onClick={() => handleDeleteShape(shape.id)} className="h-8 w-8"><Trash2 className="w-4 h-4" /></Button></>)}
                 </div>
               </Card>
-            </motion.div>
+            </div>
           ))}
-        </AnimatePresence>
+        </>
       </div>
 
       {filteredShapes.length === 0 && !loading && (

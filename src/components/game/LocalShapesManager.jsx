@@ -33,6 +33,7 @@ export default function LocalShapesManager({
   const [sortBy, setSortBy] = useState('date'); // 'date', 'name', 'points'
   const [sortOrder, setSortOrder] = useState('desc'); // 'asc', 'desc'
   const [syncing, setSyncing] = useState(false);
+  const [selectedShapes, setSelectedShapes] = useState([]);
   const [syncStatus, setSyncStatus] = useState(null);
   const fileInputRef = useRef(null);
 
@@ -194,6 +195,14 @@ export default function LocalShapesManager({
     setSyncing(false);
   };
 
+  const toggleSelect = (id) => { setSelectedShapes(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]); };
+  const addToCommunity = () => {
+    const existing = JSON.parse(localStorage.getItem("communityShapes") || "[]");
+    const toAdd = localShapes.filter(s => selectedShapes.includes(s.id) && !existing.find(e => e.id === s.id));
+    localStorage.setItem("communityShapes", JSON.stringify([...existing, ...toAdd]));
+    setSelectedShapes([]);
+    alert(toAdd.length + " dessin(s) ajouté(s) à la communauté !");
+  };
   const deleteShape = (index) => {
     if (!confirm('Supprimer ce dessin local ?')) return;
     const updatedShapes = localShapes.filter((_, i) => i !== index);
@@ -261,6 +270,9 @@ export default function LocalShapesManager({
             <Upload className="w-4 h-4 mr-1" />
             Importer
           </Button>
+          <Button variant="outline" size="sm" onClick={addToCommunity} disabled={selectedShapes.length === 0} className="text-purple-600 border-purple-300 hover:bg-purple-50">
+            Ajouter à la communauté ({selectedShapes.length})
+          </Button>
           <input
             ref={fileInputRef}
             type="file"
@@ -268,20 +280,6 @@ export default function LocalShapesManager({
             onChange={importShapes}
             className="hidden"
           />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={syncToCloud}
-            disabled={isOffline || syncing || localShapes.length === 0}
-            className="text-purple-600 border-purple-300 hover:bg-purple-50"
-          >
-            {isOffline ? (
-              <CloudOff className="w-4 h-4 mr-1" />
-            ) : (
-              <Cloud className="w-4 h-4 mr-1" />
-            )}
-            {syncing ? 'Sync...' : 'Synchroniser'}
-          </Button>
           {localShapes.length > 0 && (
             <Button
               variant="outline"
@@ -338,13 +336,8 @@ export default function LocalShapesManager({
               {shapes.map((shape, index) => {
                 const originalIndex = localShapes.findIndex(s => s.id === shape.id);
                 return (
-                  <motion.div
-                    key={shape.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="flex items-center justify-between p-2 bg-slate-50 rounded-lg"
-                  >
+                  <div>
+                    <input type="checkbox" checked={selectedShapes.includes(shape.id)} onChange={() => toggleSelect(shape.id)} className="w-4 h-4 mr-2 cursor-pointer flex-shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-sm truncate">{shape.name}</div>
                       <div className="text-xs text-slate-500 flex items-center gap-2">
@@ -386,7 +379,7 @@ export default function LocalShapesManager({
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </AnimatePresence>

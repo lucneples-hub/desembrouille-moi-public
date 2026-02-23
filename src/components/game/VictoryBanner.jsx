@@ -126,7 +126,7 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
   };
 
   return (
-    <motion.div
+    <div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
@@ -235,6 +235,6 @@ export default function VictoryBanner({ moves, time, bestTime, difficulty, preci
             </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </div>
   );
 }

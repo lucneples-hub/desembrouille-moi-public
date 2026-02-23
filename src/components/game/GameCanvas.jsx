@@ -109,7 +109,7 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
   }, [dragState.isDragging, handleMouseMove, handleMouseUp]);
 
   return (
-    <motion.div
+    <div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3 }}
@@ -171,7 +171,7 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
                 const controlY = midY + perpY * offset * direction;
                 
                 return (
-                  <motion.path
+                  <path
                     key={`${index}-${connectedIndex}`}
                     d={`M ${displayPoint.x} ${displayPoint.y} Q ${controlX} ${controlY} ${displayConnected.x} ${displayConnected.y}`}
                     stroke={isPreview ? "#3b82f6" : "#64748b"}
@@ -186,7 +186,7 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
               }
 
               return (
-                <motion.line
+                <line
                   key={`${index}-${connectedIndex}`}
                   x1={displayPoint.x}
                   y1={displayPoint.y}
@@ -210,8 +210,8 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
               : point;
 
             return (
-            <motion.g key={index}>
-              <motion.circle
+            <g key={index}>
+              <circle
                 cx={displayPoint.x}
                 cy={displayPoint.y}
                 r={isPreview ? "10" : "15"}
@@ -239,9 +239,9 @@ export default function GameCanvas({ points, isPreview, onPointMove, isLocked, d
                 }}
                 whileTap={!isPreview && !isLocked ? { scale: 0.95 } : {}}
               />
-            </motion.g>
+            </g>
           )})}
         </svg>
-    </motion.div>
+    </div>
   );
 }

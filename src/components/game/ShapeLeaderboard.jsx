@@ -94,7 +94,7 @@ export default function ShapeLeaderboard({ shapeName, isOffline }) {
         ) : (
           <div className="space-y-2">
             {scores[selectedDifficulty].map((score, index) => (
-              <motion.div
+              <div
                 key={score.id}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -117,7 +117,7 @@ export default function ShapeLeaderboard({ shapeName, isOffline }) {
                   <Clock className="w-3 h-3 text-blue-500" />
                   <span className="font-bold text-slate-700">{score.time}s</span>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         )}

@@ -101,7 +101,7 @@ export default function ShapeComments({ shapeName, isOffline }) {
             Laisser un avis
           </Button>
         ) : (
-          <motion.div
+          <div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             className="space-y-3 p-3 bg-blue-50 rounded-lg"
@@ -161,7 +161,7 @@ export default function ShapeComments({ shapeName, isOffline }) {
                 Annuler
               </Button>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {loading ? (
@@ -172,9 +172,9 @@ export default function ShapeComments({ shapeName, isOffline }) {
           </div>
         ) : (
           <div className="space-y-2 max-h-48 overflow-y-auto">
-            <AnimatePresence>
+            <>
               {comments.slice(0, 5).map((comment) => (
-                <motion.div
+                <div
                   key={comment.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -199,9 +199,9 @@ export default function ShapeComments({ shapeName, isOffline }) {
                     </div>
                   </div>
                   <p className="text-sm text-slate-600">{comment.comment}</p>
-                </motion.div>
+                </div>
               ))}
-            </AnimatePresence>
+            </>
           </div>
         )}
       </CardContent>

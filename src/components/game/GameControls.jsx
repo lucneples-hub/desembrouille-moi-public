@@ -24,7 +24,7 @@ export default function GameControls({ moves, startTime }) {
   };
 
   return (
-    <motion.div
+    <div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       className="flex justify-center items-center p-4 bg-slate-50 rounded-lg"
@@ -43,6 +43,6 @@ export default function GameControls({ moves, startTime }) {
           </span>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

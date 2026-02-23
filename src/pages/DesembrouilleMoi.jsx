@@ -397,7 +397,7 @@ export default function DesembrouilleMoi() {
   const [rotationChallenge, setRotationChallenge] = useState(null); // 'right' | 'left' | null
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [challengeMessage, setChallengeMessage] = useState(null); // Message de défi
-  const [savedPlayerName, setSavedPlayerName] = useState(null); // Nom du joueur pour le partage
+  const [savedPlayerName, setSavedPlayerName] = useState(() => localStorage.getItem('playerPseudo') || '');
   const [feedbackText, setFeedbackText] = useState('');
   const [isSendingFeedback, setIsSendingFeedback] = useState(false);
   const [showShapeInstructions, setShowShapeInstructions] = useState(false);
@@ -421,7 +421,8 @@ export default function DesembrouilleMoi() {
     try {
       const user = await base44.auth.me();
       setCurrentUser(user);
-      setSavedPlayerName(user?.pseudo || user?.full_name || null);
+      const savedPseudo = localStorage.getItem('playerPseudo');
+      if (savedPseudo) setSavedPlayerName(savedPseudo);
       setIsLoadingUser(false);
     } catch (error) {
       // Permettre l'accès en mode invité
@@ -1004,6 +1005,20 @@ export default function DesembrouilleMoi() {
               Reconstitue le dessin en remettant les points à leur place
             </p>
 
+            <div className="flex justify-center items-center gap-2 mt-3 mb-1">
+              <input
+                type="text"
+                placeholder="Votre pseudo (facultatif)"
+                value={savedPlayerName || ''}
+                onChange={e => setSavedPlayerName(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') { localStorage.setItem('playerPseudo', savedPlayerName || ''); e.target.blur(); } }}
+                className="text-sm border border-slate-300 rounded-full px-4 py-1 text-center w-48 focus:outline-none focus:border-teal-500"
+              />
+              <button
+                onClick={() => { localStorage.setItem('playerPseudo', savedPlayerName || ''); alert('Pseudo sauvegardé !'); }}
+                className="text-sm bg-teal-600 text-white px-3 py-1 rounded-full hover:bg-teal-700"
+              >OK</button>
+            </div>
             <div className="flex justify-center gap-1 md:gap-2 mt-4">
               <Button
                 variant={viewMode === 'community' ? "default" : "outline"}
@@ -1494,9 +1509,7 @@ export default function DesembrouilleMoi() {
                                         ? 'bg-green-500' 
                                         : 'bg-blue-500'
                                     }`}
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${Math.max(0, Math.min(100, ((currentPrecision - 70) / 30) * 100))}%` }}
-                                    transition={{ duration: 0.2 }}
+                                    style={{ width: `${Math.max(0, Math.min(100, ((currentPrecision - 70) / 30) * 100))}%`, transition: "width 0.2s" }}
                                   />
                                   {/* Repère du seuil à atteindre */}
                                   <div 
